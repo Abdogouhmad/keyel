@@ -9,6 +9,7 @@ import 'package:keyel/core/router/keyel_routes.dart';
 import 'package:keyel/data/vault_revision_provider.dart';
 import 'package:keyel/data/vault_session_provider.dart';
 import 'package:keyel/features/entry/entry_detail_screen.dart';
+import 'package:keyel/features/entry/new_entry_flow.dart';
 import 'package:keyel/features/entry/vault_entry.dart';
 import 'package:keyel/features/quick_actions/quick_actions_sheet.dart';
 import 'package:keyel/features/vault/vault_list_callbacks.dart';
@@ -120,7 +121,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
   }
 
   Future<void> _openNewEntry() async {
-    await context.push(KeyelRoutes.newEntry);
+    await openNewEntryFlow(context);
     if (mounted) unawaited(_controller.load());
   }
 

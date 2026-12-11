@@ -121,13 +121,27 @@ class EntryEditController {
   /// Controller for the TOTP shared secret (base32 or `otpauth://` URI).
   final TextEditingController totpSecret = TextEditingController();
 
-  /// Whether the loaded entry already had TOTP configured, so clearing the
-  /// field can remove it.
+  /// Whether the loaded entry already had secrets configured, so clearing a
+  /// field removes it instead of keeping the stale stored value.
   bool _hadTotp = false;
+  bool _hadPassword = false;
+  bool _hadCardNumber = false;
+  bool _hadCardCvv = false;
+  bool _hadNotes = false;
+  bool _hadNoteContent = false;
 
   TotpAlgorithmDto _totpAlgorithm = TotpAlgorithmDto.sha1;
   int _totpDigits = 6;
   int _totpPeriod = 30;
+
+  /// Configured TOTP hash algorithm.
+  TotpAlgorithmDto get totpAlgorithm => _totpAlgorithm;
+
+  /// Configured TOTP digit count.
+  int get totpDigits => _totpDigits;
+
+  /// Configured TOTP time step in seconds.
+  int get totpPeriod => _totpPeriod;
 
   /// Apply a validated TOTP configuration from the setup dialog.
   void setTotpConfig(TotpConfigDto config) {
@@ -151,6 +165,9 @@ class EntryEditController {
 
   /// Controller for the cardholder field.
   final TextEditingController cardholder = TextEditingController();
+
+  /// Controller for the card security code (CVV/CVC) field.
+  final TextEditingController cardCvv = TextEditingController();
 
   /// Loads an existing entry into the text controllers.
   Future<LoadedEntry?> load() async {
@@ -176,6 +193,7 @@ class EntryEditController {
               id,
               SecretFieldDto.loginPassword,
             );
+            _hadPassword = true;
           } on Object catch (_) {}
         }
         if (detail.login!.totpAlgorithm != null) {
@@ -201,11 +219,24 @@ class EntryEditController {
               id,
               SecretFieldDto.cardNumber,
             );
+            _hadCardNumber = true;
+          } on Object catch (_) {}
+        }
+        if (detail.card!.hasCvv) {
+          try {
+            cardCvv.text = await repository.revealField(
+              id,
+              SecretFieldDto.cardCvv,
+            );
+            _hadCardCvv = true;
           } on Object catch (_) {}
         }
       }
 
-      if (detail.hasNotes) {
+      final hasNoteBody = detail.kind == EntryKindDto.note
+          ? (detail.note?.hasContent ?? false)
+          : detail.hasNotes;
+      if (hasNoteBody) {
         try {
           notes.text = await repository.revealField(
             id,
@@ -213,6 +244,11 @@ class EntryEditController {
                 ? SecretFieldDto.noteContent
                 : SecretFieldDto.entryNotes,
           );
+          if (detail.kind == EntryKindDto.note) {
+            _hadNoteContent = true;
+          } else {
+            _hadNotes = true;
+          }
         } on Object catch (_) {}
       }
 
@@ -294,25 +330,32 @@ class EntryEditController {
       id: entryId,
       kind: entryKind,
       title: entryTitle,
-      notes: kind != VaultEntryKind.note && notes.text.isNotEmpty
-          ? notes.text
+      notes: kind != VaultEntryKind.note
+          ? (notes.text.isNotEmpty ? notes.text : (_hadNotes ? '' : null))
           : null,
       tags: const [],
       folderId: folderId,
       favorite: favorite,
       icon: iconKey,
       username: username.text.trim(),
-      password: password.text.isNotEmpty ? password.text : null,
+      password: password.text.isNotEmpty
+          ? password.text
+          : (_hadPassword ? '' : null),
       url: website.text.trim(),
       totpSecret: _totpDraftValue(),
       totpAlgorithm: _totpAlgorithm,
       totpDigits: _totpDigits,
       totpPeriod: _totpPeriod,
       cardholder: cardholder.text.trim(),
-      cardNumber: cardNumber.text.isNotEmpty ? cardNumber.text.trim() : null,
+      cardNumber: cardNumber.text.trim().isNotEmpty
+          ? cardNumber.text.trim()
+          : (_hadCardNumber ? '' : null),
       cardExpiry: cardExpiry.text.trim(),
-      noteContent: kind == VaultEntryKind.note && notes.text.isNotEmpty
-          ? notes.text
+      cardCvv: cardCvv.text.trim().isNotEmpty
+          ? cardCvv.text.trim()
+          : (_hadCardCvv ? '' : null),
+      noteContent: kind == VaultEntryKind.note
+          ? (notes.text.isNotEmpty ? notes.text : (_hadNoteContent ? '' : null))
           : null,
       customFields: customFields,
     );
@@ -339,5 +382,6 @@ class EntryEditController {
     cardNumber.dispose();
     cardExpiry.dispose();
     cardholder.dispose();
+    cardCvv.dispose();
   }
 }

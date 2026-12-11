@@ -140,6 +140,90 @@ class SettingsCard extends StatelessWidget {
   }
 }
 
+/// Carries the live settings search query down to rows and sections.
+///
+/// Sections read it to hide themselves when none of their rows match, and rows
+/// read it to drop out of their card. An absent scope means "no filtering",
+/// which keeps direct widget tests working without ceremony.
+class SettingsSearchScope extends InheritedWidget {
+  /// Creates a search scope around [child].
+  const new({required this.query, required super.child, super.key});
+
+  /// Current search text, already trimmed by the field.
+  final String query;
+
+  /// Reads the query from the nearest scope, or `''` when there is none.
+  static String queryOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<SettingsSearchScope>()
+          ?.query ??
+      '';
+
+  @override
+  bool updateShouldNotify(SettingsSearchScope oldWidget) =>
+      oldWidget.query != query;
+}
+
+/// A labelled settings section that disappears when a search filters out
+/// every row it contains.
+class SettingsSectionShell extends StatelessWidget {
+  /// Creates a settings section.
+  const new({
+    required this.label,
+    required this.icon,
+    required this.children,
+    this.bottomSpacing = 0,
+    super.key,
+  });
+
+  /// Section heading.
+  final String label;
+
+  /// Heading glyph.
+  final IconData icon;
+
+  /// Rows shown in the section.
+  final List<Widget> children;
+
+  /// Space added below the card when at least one row is visible.
+  final double bottomSpacing;
+
+  /// Filters [children] against a lowercased [query].
+  static List<Widget> filterChildren(
+    String query,
+    String label,
+    List<Widget> children,
+  ) {
+    final trimmed = query.trim().toLowerCase();
+    if (trimmed.isEmpty || label.toLowerCase().contains(trimmed)) {
+      return children;
+    }
+    return [
+      for (final child in children)
+        if (child is! SettingsRow || child.matches(trimmed)) child,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = SettingsSearchScope.queryOf(context);
+    final visible = filterChildren(query, label, children);
+    if (visible.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomSpacing),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          KeyelSectionLabel(label: label, icon: icon),
+          const SizedBox(height: KeyelSpacing.sm),
+          SettingsCard(children: visible),
+        ],
+      ),
+    );
+  }
+}
+
 /// Individual settings row with an optional trailing widget or action.
 class SettingsRow extends StatelessWidget {
   /// Creates a settings row.
@@ -149,6 +233,7 @@ class SettingsRow extends StatelessWidget {
     required this.subtitle,
     this.trailing,
     this.onTap,
+    this.destructive = false,
     super.key,
   });
 
@@ -167,10 +252,23 @@ class SettingsRow extends StatelessWidget {
   /// Tap handler.
   final VoidCallback? onTap;
 
+  /// Highlights the row in the theme's error tone for irreversible actions.
+  final bool destructive;
+
+  /// Whether this row should stay visible for the given lowercase [query].
+  bool matches(String query) =>
+      title.toLowerCase().contains(query) ||
+      subtitle.toLowerCase().contains(query);
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final iconBg = destructive
+        ? scheme.errorContainer
+        : scheme.surfaceContainerHigh;
+    final iconFg = destructive ? scheme.onErrorContainer : scheme.primary;
+    final titleColor = destructive ? scheme.error : scheme.onSurface;
 
     final row = Padding(
       padding: const EdgeInsets.symmetric(
@@ -183,10 +281,10 @@ class SettingsRow extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHigh,
+              color: iconBg,
               borderRadius: BorderRadius.circular(KeyelRadii.field),
             ),
-            child: Icon(icon, size: 20, color: scheme.primary),
+            child: Icon(icon, size: 20, color: iconFg),
           ),
           const SizedBox(width: KeyelSpacing.md),
           Expanded(
@@ -196,7 +294,7 @@ class SettingsRow extends StatelessWidget {
                 Text(
                   title,
                   style: textTheme.bodyLarge?.copyWith(
-                    color: scheme.onSurface,
+                    color: titleColor,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -215,7 +313,10 @@ class SettingsRow extends StatelessWidget {
             trailing!,
           ] else if (onTap != null) ...[
             const SizedBox(width: KeyelSpacing.sm),
-            Icon(context.forwardChevron, color: scheme.onSurfaceVariant),
+            Icon(
+              context.forwardChevron,
+              color: destructive ? scheme.error : scheme.onSurfaceVariant,
+            ),
           ],
         ],
       ),

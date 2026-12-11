@@ -702,9 +702,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryHideValue => 'Hide value';
 
   @override
-  String get entryHistory => 'History';
-
-  @override
   String get entryIconCategoryAll => 'All';
 
   @override
@@ -838,10 +835,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get entryPasswordHistorySoon =>
-      'Password history arrives with encrypted storage.';
-
-  @override
   String entryPasswordScore(num score) {
     return 'Score: $score%';
   }
@@ -856,7 +849,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryQrScanUnavailable =>
-      'Camera scanning arrives in a later update. Enter the key manually for now.';
+      'Camera scanning isn\'t available here. Enter the key manually.';
 
   @override
   String get entryRefreshesAutomatically => 'Refreshes automatically';
@@ -931,9 +924,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get entrySuggestion => 'Suggestion:';
-
-  @override
   String get entryTitleFieldHint => 'Service or app name';
 
   @override
@@ -975,9 +965,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryUpdated => 'Entry updated.';
-
-  @override
-  String get entryUseSuggestedEmail => 'Use suggested email';
 
   @override
   String get entryUsernameCopied => 'Username copied to clipboard';
@@ -1742,13 +1729,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Biometrics are not available on this device.';
 
   @override
-  String get prefBridgeDiagnosticsSubtitle =>
-      'Raw FRB bridge operations and diagnostics';
-
-  @override
-  String get prefBridgeDiagnosticsTitle => 'Bridge diagnostics & test suite';
-
-  @override
   String get prefChangeMasterPasswordRow => 'Change master password';
 
   @override
@@ -1989,14 +1969,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefSecurityAccessSection => 'Security & Access';
 
   @override
-  String get prefSecuritySubtitle =>
-      'Security tuned for this device, kept local.';
-
-  @override
   String get prefSoftwareUpdateRowTitle => 'Software update';
-
-  @override
-  String get prefStorageDiagnosticsSection => 'Storage & Diagnostics';
 
   @override
   String get prefStorageNotInitialized => 'Storage not initialized';
@@ -2060,9 +2033,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String prefVersionUpToDate(String version) {
     return 'Version $version • Up to date';
   }
-
-  @override
-  String get prefYourVault => 'Your vault';
 
   @override
   String get secAddCodes => 'Add codes';
@@ -3131,4 +3101,168 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paneResizeLabel => 'Resize the list pane';
+
+  @override
+  String get newItemTitle => 'Add to your vault';
+
+  @override
+  String get newItemSubtitle =>
+      'Pick a type. You can add more details afterwards.';
+
+  @override
+  String get newItemLoginSubtitle => 'Website, username and password';
+
+  @override
+  String get newItemCardSubtitle => 'Number, expiry and cardholder';
+
+  @override
+  String get newItemNoteSubtitle => 'Private text kept encrypted';
+
+  @override
+  String get newItemScanCardTitle => 'Scan a card';
+
+  @override
+  String get newItemScanCardSubtitle => 'Read the details with your camera';
+
+  @override
+  String get newItemScanCardUnsupported =>
+      'Card scanning needs an Android camera. Choose Card to type it instead.';
+
+  @override
+  String get cardScanButton => 'Scan card';
+
+  @override
+  String get cardScanSheetTitle => 'Add a card from a photo';
+
+  @override
+  String get cardScanCamera => 'Take a photo';
+
+  @override
+  String get cardScanGallery => 'Choose from gallery';
+
+  @override
+  String get cardScanHint =>
+      'Lay the card flat, fill the frame and keep it well lit. The photo is read on this device and deleted right after.';
+
+  @override
+  String get cardScanWorking => 'Reading card…';
+
+  @override
+  String get cardScanFailed =>
+      'Couldn\'t read a card number. Try again or type it manually.';
+
+  @override
+  String get cardScanSuccess =>
+      'Card details filled in. Review them before saving.';
+
+  @override
+  String get cardScanUnavailable =>
+      'Card scanning isn\'t available on this device.';
+
+  @override
+  String get cardScanPermission =>
+      'Camera access was denied. Allow it in system settings or type the card manually.';
+
+  @override
+  String entryNoteCharacters(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count characters',
+      one: '1 character',
+      zero: 'No characters',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryNoteExpand => 'Expand';
+
+  @override
+  String get entryNoteEditorTitle => 'Secure note';
+
+  @override
+  String get entryNoteEditorHint =>
+      'Write recovery codes, instructions or anything private. The text is encrypted in your vault.';
+
+  @override
+  String get entryNoteDone => 'Done';
+
+  @override
+  String get entryQrScanTitle => 'Scan setup QR code';
+
+  @override
+  String get entryQrScanHint =>
+      'Point the camera at the QR code shown by your provider.';
+
+  @override
+  String get entryQrScanTorchOn => 'Turn flashlight on';
+
+  @override
+  String get entryQrScanTorchOff => 'Turn flashlight off';
+
+  @override
+  String get entryQrScanManual => 'Enter the key manually';
+
+  @override
+  String get entryQrScanInvalid =>
+      'That QR code isn\'t a two-factor setup code. Try another code or enter the key manually.';
+
+  @override
+  String get entryQrScanPermission =>
+      'Camera access was denied. Allow it in system settings or enter the key manually.';
+
+  @override
+  String get entryTotpScanQr => 'Scan QR code';
+
+  @override
+  String get entryTotpRemove => 'Remove 2FA';
+
+  @override
+  String get entryTotpRemoved => 'Two-factor removed. Save the entry to apply.';
+
+  @override
+  String get entryTotpSetupPaste => 'Paste';
+
+  @override
+  String get entryTotpSetupScan => 'Scan QR';
+
+  @override
+  String get entryTotpCodeUnavailable => 'Code unavailable';
+
+  @override
+  String get entryTotpTapToCopy => 'Tap code to copy';
+
+  @override
+  String get entryTotpAdvanced => 'Advanced options';
+
+  @override
+  String get entryTotpDigits => 'Digits';
+
+  @override
+  String get entryTotpPeriod => 'Period';
+
+  @override
+  String get settingsCategoryVault => 'Vault';
+
+  @override
+  String get settingsCategoryPersonalization => 'Appearance & language';
+
+  @override
+  String get settingsCategoryData => 'Data & backup';
+
+  @override
+  String get settingsCategoryDevices => 'Devices';
+
+  @override
+  String get settingsCategoryAbout => 'About & help';
+
+  @override
+  String get settingsSearchHint => 'Search settings';
+
+  @override
+  String get settingsNoResults => 'No settings match your search.';
+
+  @override
+  String get settingsClearSearch => 'Clear search';
 }

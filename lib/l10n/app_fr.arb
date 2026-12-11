@@ -902,10 +902,6 @@
   "@entryHideValue": {
     "description": "User-facing copy: \"Hide value\"."
   },
-  "entryHistory": "Historique",
-  "@entryHistory": {
-    "description": "User-facing copy: \"History\"."
-  },
   "entryIconCategoryAll": "Tous",
   "@entryIconCategoryAll": {
     "description": "User-facing copy: \"All\"."
@@ -1100,10 +1096,6 @@
       }
     }
   },
-  "entryPasswordHistorySoon": "L'historique des mots de passe arrivera avec le stockage chiffré.",
-  "@entryPasswordHistorySoon": {
-    "description": "User-facing copy: \"Password history arrives with encrypted storage.\"."
-  },
   "entryPasswordScore": "Score : {score} %",
   "@entryPasswordScore": {
     "description": "User-facing copy: \"Score: {score}%\".",
@@ -1128,7 +1120,7 @@
       }
     }
   },
-  "entryQrScanUnavailable": "La numérisation par caméra arrivera dans une prochaine mise à jour. Saisissez la clé manuellement pour l'instant.",
+  "entryQrScanUnavailable": "Le scan par caméra n'est pas disponible ici. Saisissez la clé manuellement.",
   "@entryQrScanUnavailable": {
     "description": "User-facing copy: \"Camera scanning arrives in a later update. Enter the key manually for now.\"."
   },
@@ -1246,10 +1238,6 @@
       }
     }
   },
-  "entrySuggestion": "Suggestion :",
-  "@entrySuggestion": {
-    "description": "User-facing copy: \"Suggestion:\"."
-  },
   "entryTitleFieldHint": "Nom du service ou de l'application",
   "@entryTitleFieldHint": {
     "description": "User-facing copy: \"Service or app name\"."
@@ -1301,10 +1289,6 @@
   "entryUpdated": "Entrée mise à jour.",
   "@entryUpdated": {
     "description": "User-facing copy: \"Entry updated.\"."
-  },
-  "entryUseSuggestedEmail": "Utiliser l'e-mail suggéré",
-  "@entryUseSuggestedEmail": {
-    "description": "User-facing copy: \"Use suggested email\"."
   },
   "entryUsernameCopied": "Nom d'utilisateur copié dans le presse-papiers",
   "@entryUsernameCopied": {
@@ -2334,14 +2318,6 @@
   "@prefBiometricsUnavailable": {
     "description": "Settings UI copy: biometrics unavailable."
   },
-  "prefBridgeDiagnosticsSubtitle": "Opérations et diagnostics bruts du pont FRB",
-  "@prefBridgeDiagnosticsSubtitle": {
-    "description": "Settings UI copy: bridge diagnostics subtitle."
-  },
-  "prefBridgeDiagnosticsTitle": "Diagnostics du pont et suite de tests",
-  "@prefBridgeDiagnosticsTitle": {
-    "description": "Settings UI copy: bridge diagnostics title."
-  },
   "prefChangeMasterPasswordRow": "Modifier le mot de passe maître",
   "@prefChangeMasterPasswordRow": {
     "description": "Settings UI copy: change master password row."
@@ -2648,17 +2624,9 @@
   "@prefSecurityAccessSection": {
     "description": "Settings UI copy: security access section."
   },
-  "prefSecuritySubtitle": "Sécurité adaptée à cet appareil, conservée localement.",
-  "@prefSecuritySubtitle": {
-    "description": "Settings UI copy: security subtitle."
-  },
   "prefSoftwareUpdateRowTitle": "Mise à jour logicielle",
   "@prefSoftwareUpdateRowTitle": {
     "description": "Settings UI copy: software update row title."
-  },
-  "prefStorageDiagnosticsSection": "Stockage et diagnostics",
-  "@prefStorageDiagnosticsSection": {
-    "description": "Settings UI copy: storage diagnostics section."
   },
   "prefStorageNotInitialized": "Stockage non initialisé",
   "@prefStorageNotInitialized": {
@@ -2756,10 +2724,6 @@
         "type": "String"
       }
     }
-  },
-  "prefYourVault": "Votre coffre",
-  "@prefYourVault": {
-    "description": "Settings UI copy: your vault."
   },
   "secAddCodes": "Ajouter des codes",
   "@secAddCodes": {
@@ -4065,5 +4029,197 @@
   "paneResizeLabel": "Redimensionner le volet de liste",
   "@paneResizeLabel": {
     "description": "Accessibility label of the draggable master/detail divider."
+  },
+  "newItemTitle": "Ajouter au coffre",
+  "@newItemTitle": {
+    "description": "Title of the new-item type picker."
+  },
+  "newItemSubtitle": "Choisissez un type. Vous pourrez ajouter des détails ensuite.",
+  "@newItemSubtitle": {
+    "description": "Subtitle of the new-item type picker."
+  },
+  "newItemLoginSubtitle": "Site, identifiant et mot de passe",
+  "@newItemLoginSubtitle": {
+    "description": "Subtitle of the Login tile in the new-item picker."
+  },
+  "newItemCardSubtitle": "Numéro, expiration et titulaire",
+  "@newItemCardSubtitle": {
+    "description": "Subtitle of the Card tile in the new-item picker."
+  },
+  "newItemNoteSubtitle": "Texte privé gardé chiffré",
+  "@newItemNoteSubtitle": {
+    "description": "Subtitle of the Note tile in the new-item picker."
+  },
+  "newItemScanCardTitle": "Scanner une carte",
+  "@newItemScanCardTitle": {
+    "description": "Tile that starts card scanning."
+  },
+  "newItemScanCardSubtitle": "Lire les détails avec l'appareil photo",
+  "@newItemScanCardSubtitle": {
+    "description": "Subtitle of the card-scan tile."
+  },
+  "newItemScanCardUnsupported": "Le scan de carte nécessite un appareil photo Android. Choisissez Carte pour la saisir manuellement.",
+  "@newItemScanCardUnsupported": {
+    "description": "Shown when card scanning is unavailable."
+  },
+  "cardScanButton": "Scanner la carte",
+  "@cardScanButton": {
+    "description": "Button that scans a payment card."
+  },
+  "cardScanSheetTitle": "Ajouter une carte depuis une photo",
+  "@cardScanSheetTitle": {
+    "description": "Title of the card photo source sheet."
+  },
+  "cardScanCamera": "Prendre une photo",
+  "@cardScanCamera": {
+    "description": "Card scan source: camera."
+  },
+  "cardScanGallery": "Choisir dans la galerie",
+  "@cardScanGallery": {
+    "description": "Card scan source: existing photo."
+  },
+  "cardScanHint": "Posez la carte à plat, remplissez le cadre et éclairez-la bien. La photo est lue sur cet appareil puis supprimée aussitôt.",
+  "@cardScanHint": {
+    "description": "Privacy and framing hint for card scanning."
+  },
+  "cardScanWorking": "Lecture de la carte…",
+  "@cardScanWorking": {
+    "description": "Progress label while a card photo is processed."
+  },
+  "cardScanFailed": "Impossible de lire un numéro de carte. Réessayez ou saisissez-le manuellement.",
+  "@cardScanFailed": {
+    "description": "Card scan could not find a valid number."
+  },
+  "cardScanSuccess": "Détails de la carte remplis. Vérifiez-les avant d'enregistrer.",
+  "@cardScanSuccess": {
+    "description": "Card scan succeeded and filled the fields."
+  },
+  "cardScanUnavailable": "Le scan de carte n'est pas disponible sur cet appareil.",
+  "@cardScanUnavailable": {
+    "description": "Card scanning unsupported platform."
+  },
+  "cardScanPermission": "L'accès à l'appareil photo a été refusé. Autorisez-le dans les réglages ou saisissez la carte manuellement.",
+  "@cardScanPermission": {
+    "description": "Card scan camera permission denied."
+  },
+  "entryNoteCharacters": "{count, plural, =0{Aucun caractère} =1{1 caractère} other{{count} caractères}}",
+  "@entryNoteCharacters": {
+    "description": "Character count shown in the note editor."
+  },
+  "entryNoteExpand": "Agrandir",
+  "@entryNoteExpand": {
+    "description": "Button that opens the full-screen note editor."
+  },
+  "entryNoteEditorTitle": "Note sécurisée",
+  "@entryNoteEditorTitle": {
+    "description": "Title of the full-screen note editor."
+  },
+  "entryNoteEditorHint": "Écrivez des codes de récupération, des instructions ou tout élément privé. Le texte est chiffré dans votre coffre.",
+  "@entryNoteEditorHint": {
+    "description": "Hint inside the full-screen note editor."
+  },
+  "entryNoteDone": "Terminé",
+  "@entryNoteDone": {
+    "description": "Close button of the full-screen note editor."
+  },
+  "entryQrScanTitle": "Scanner le QR code de configuration",
+  "@entryQrScanTitle": {
+    "description": "Title of the 2FA QR scanner."
+  },
+  "entryQrScanHint": "Pointez l'appareil photo vers le QR code affiché par votre fournisseur.",
+  "@entryQrScanHint": {
+    "description": "Hint shown over the 2FA QR scanner."
+  },
+  "entryQrScanTorchOn": "Activer la lampe",
+  "@entryQrScanTorchOn": {
+    "description": "Turn the scanner flashlight on."
+  },
+  "entryQrScanTorchOff": "Désactiver la lampe",
+  "@entryQrScanTorchOff": {
+    "description": "Turn the scanner flashlight off."
+  },
+  "entryQrScanManual": "Saisir la clé manuellement",
+  "@entryQrScanManual": {
+    "description": "Fallback action from the 2FA QR scanner."
+  },
+  "entryQrScanInvalid": "Ce QR code n'est pas un code de configuration 2FA. Essayez-en un autre ou saisissez la clé manuellement.",
+  "@entryQrScanInvalid": {
+    "description": "A scanned QR code was not a valid TOTP setup code."
+  },
+  "entryQrScanPermission": "L'accès à l'appareil photo a été refusé. Autorisez-le dans les réglages ou saisissez la clé manuellement.",
+  "@entryQrScanPermission": {
+    "description": "2FA scanner camera permission denied."
+  },
+  "entryTotpScanQr": "Scanner le QR code",
+  "@entryTotpScanQr": {
+    "description": "Primary action to add 2FA by scanning a QR code."
+  },
+  "entryTotpRemove": "Supprimer la 2FA",
+  "@entryTotpRemove": {
+    "description": "Remove the stored two-factor secret from an entry."
+  },
+  "entryTotpRemoved": "2FA supprimée. Enregistrez l'entrée pour appliquer.",
+  "@entryTotpRemoved": {
+    "description": "Confirmation after clearing a TOTP secret."
+  },
+  "entryTotpSetupPaste": "Coller",
+  "@entryTotpSetupPaste": {
+    "description": "Paste a TOTP setup key or link from the clipboard."
+  },
+  "entryTotpSetupScan": "Scanner le QR",
+  "@entryTotpSetupScan": {
+    "description": "Scan a TOTP setup QR code from the setup dialog."
+  },
+  "entryTotpCodeUnavailable": "Code indisponible",
+  "@entryTotpCodeUnavailable": {
+    "description": "A TOTP code could not be loaded."
+  },
+  "entryTotpTapToCopy": "Appuyez sur le code pour copier",
+  "@entryTotpTapToCopy": {
+    "description": "Hint under a live TOTP code telling the user they can tap to copy."
+  },
+  "entryTotpAdvanced": "Options avancées",
+  "@entryTotpAdvanced": {
+    "description": "Toggle for TOTP algorithm, digit count and period in manual setup."
+  },
+  "entryTotpDigits": "Chiffres",
+  "@entryTotpDigits": {
+    "description": "Label for TOTP code length (6 or 8 digits)."
+  },
+  "entryTotpPeriod": "Période",
+  "@entryTotpPeriod": {
+    "description": "Label for TOTP rotation interval (30s or 60s)."
+  },
+  "settingsCategoryVault": "Coffre",
+  "@settingsCategoryVault": {
+    "description": "Settings category: vault access and lifecycle."
+  },
+  "settingsCategoryPersonalization": "Apparence et langue",
+  "@settingsCategoryPersonalization": {
+    "description": "Settings category: theme, accent palette and language."
+  },
+  "settingsCategoryData": "Données et sauvegarde",
+  "@settingsCategoryData": {
+    "description": "Settings category: folders, sync, backup and trash."
+  },
+  "settingsCategoryDevices": "Appareils",
+  "@settingsCategoryDevices": {
+    "description": "Settings category: companion devices."
+  },
+  "settingsCategoryAbout": "À propos et aide",
+  "@settingsCategoryAbout": {
+    "description": "Settings category: updates, licenses and support."
+  },
+  "settingsSearchHint": "Rechercher dans les réglages",
+  "@settingsSearchHint": {
+    "description": "Placeholder of the settings search field."
+  },
+  "settingsNoResults": "Aucun réglage ne correspond à votre recherche.",
+  "@settingsNoResults": {
+    "description": "Empty state of the settings search."
+  },
+  "settingsClearSearch": "Effacer la recherche",
+  "@settingsClearSearch": {
+    "description": "Action to clear the settings search query."
   }
 }

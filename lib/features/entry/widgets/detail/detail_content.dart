@@ -144,6 +144,7 @@ class DetailContent extends StatelessWidget {
             EntryTotpCard(
               entryId: detail.id,
               period: detail.login?.totpPeriod ?? 30,
+              algorithm: detail.login?.totpAlgorithm,
               onCopy: onCopy,
             ),
           ],

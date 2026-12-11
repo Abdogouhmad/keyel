@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:keyel/data/vault_session_provider.dart';
 import 'package:keyel/features/entry/entry_edit_callbacks.dart';
 import 'package:keyel/features/entry/entry_edit_controller.dart';
+import 'package:keyel/features/entry/new_entry_prefill.dart';
 import 'package:keyel/features/entry/vault_entry.dart';
 import 'package:keyel/features/entry/widgets/edit/edit_bar.dart';
 import 'package:keyel/features/entry/widgets/edit/edit_form_layout.dart';
@@ -19,10 +20,16 @@ import 'package:keyel/ui/l10n/l10n.dart';
 /// Create or edit a vault entry.
 class EntryEditScreen extends ConsumerStatefulWidget {
   /// Creates the editor. Omit [entryId] to create a new entry.
-  const new({this.entryId, super.key});
+  const new({this.entryId, this.initialKind, this.prefill, super.key});
 
   /// Existing entry id, or `null` for a new entry.
   final String? entryId;
+
+  /// Kind a new entry starts as. Ignored when editing an existing entry.
+  final VaultEntryKind? initialKind;
+
+  /// Optional values (for example a scanned card) to seed a new entry with.
+  final NewEntryPrefill? prefill;
 
   @override
   ConsumerState<EntryEditScreen> createState() => _EntryEditScreenState();
@@ -39,6 +46,13 @@ class _EntryEditScreenState extends ConsumerState<EntryEditScreen> {
   @override
   void initState() {
     super.initState();
+    _kind = widget.initialKind ?? VaultEntryKind.login;
+    final prefill = widget.prefill;
+    if (prefill != null) {
+      _controller.cardNumber.text = prefill.cardNumber ?? '';
+      _controller.cardExpiry.text = prefill.cardExpiry ?? '';
+      _controller.cardholder.text = prefill.cardholder ?? '';
+    }
     // New entries start from the empty controllers; existing ones replace
     // this baseline once their secrets have been loaded.
     _baseline = _capture();
@@ -226,6 +240,7 @@ class _EditSnapshot {
        cardNumber = controller.cardNumber.text,
        cardExpiry = controller.cardExpiry.text,
        cardholder = controller.cardholder.text,
+       cardCvv = controller.cardCvv.text,
        iconKey = controller.iconKey,
        customFields = List<CustomFieldDraft>.of(controller.customFields);
 
@@ -241,6 +256,7 @@ class _EditSnapshot {
   final String cardNumber;
   final String cardExpiry;
   final String cardholder;
+  final String cardCvv;
   final String? iconKey;
   final List<CustomFieldDraft> customFields;
 
@@ -262,6 +278,7 @@ class _EditSnapshot {
       cardNumber == controller.cardNumber.text &&
       cardExpiry == controller.cardExpiry.text &&
       cardholder == controller.cardholder.text &&
+      cardCvv == controller.cardCvv.text &&
       iconKey == controller.iconKey &&
       listEquals(customFields, controller.customFields);
 }

@@ -213,34 +213,6 @@ class VaultRepository {
   /// Delete a folder. Its entries move to "No folder".
   Future<void> deleteFolder(String id) => entries_api.deleteFolder(id: id);
 
-  /// Create a login entry with the defaults used by the debug screen.
-  Future<String> createLogin({
-    required String title,
-    required String username,
-    required String password,
-    String url = '',
-    String? notes,
-  }) {
-    return upsertEntry(
-      EntryDraft(
-        kind: EntryKindDto.login,
-        title: title,
-        notes: notes,
-        tags: const [],
-        favorite: false,
-        username: username,
-        password: password,
-        url: url,
-        totpAlgorithm: TotpAlgorithmDto.sha1,
-        totpDigits: 6,
-        totpPeriod: 30,
-        cardholder: '',
-        cardExpiry: '',
-        customFields: const [],
-      ),
-    );
-  }
-
   /// Soft-delete an entry (move to trash).
   Future<void> deleteEntry(String id) => entries_api.deleteEntry(id: id);
 

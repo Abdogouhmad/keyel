@@ -58,32 +58,6 @@ class PasswordSection extends StatelessWidget {
                   ),
                 ),
               ),
-              PressableScale(
-                onTap: () => showKeyelSnack(
-                  context,
-                  l10n.entryPasswordHistorySoon,
-                  icon: Icons.history_rounded,
-                ),
-                borderRadius: BorderRadius.circular(KeyelRadii.pill),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.history_rounded,
-                      size: 15,
-                      color: scheme.primary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      l10n.entryHistory,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
           const SizedBox(height: KeyelSpacing.sm + 2),

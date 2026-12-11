@@ -53,8 +53,8 @@ Future<void> main() async {
     await AppPreferences.instance.load(vaultPath);
     setCurrentLocaleId(AppPreferences.instance.localeId);
   } on Object catch (error) {
-    // Never block startup on storage problems; the debug screen reports the
-    // real error when the user tries to create or unlock a vault.
+    // Never block startup on storage problems; the unlock/onboarding flows
+    // report the real error when the user tries to create or unlock a vault.
     debugPrint('Keyel: vault storage is unavailable: $error');
   }
 

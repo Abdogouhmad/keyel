@@ -16,6 +16,9 @@ import android.os.PersistableBundle
 import android.provider.Settings
 import android.view.WindowManager
 import android.view.autofill.AutofillManager
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -32,12 +35,14 @@ class MainActivity : FlutterFragmentActivity() {
     private val notificationChannelName = "keyel/notifications"
 
     private var pendingNotificationPermissionResult: MethodChannel.Result? = null
+    private var pendingCameraPermissionResult: MethodChannel.Result? = null
     private var pendingAction: String? = null
 
     companion object {
         private const val NOTIFICATION_CHANNEL_ID = "keyel_updates"
         private const val UPDATE_NOTIFICATION_ID = 1001
         private const val POST_NOTIFICATIONS_REQUEST_CODE = 4321
+        private const val CAMERA_PERMISSION_REQUEST_CODE = 4322
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -252,6 +257,50 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }
 
+                    // Optional card scan: the Dart side captures a still image
+                    // with the system camera, then this reads it fully offline
+                    // with the bundled ML Kit Latin text recognizer. Only the
+                    // recognised text crosses the bridge; the image is deleted
+                    // by the caller immediately afterwards.
+                    "ensureCameraPermission" -> ensureCameraPermission(result)
+
+                    "scanCardText" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrBlank()) {
+                            result.error("INVALID_PATH", "path is required", null)
+                            return@setMethodCallHandler
+                        }
+                        val file = java.io.File(path)
+                        if (!file.isFile) {
+                            result.error("INVALID_PATH", "image does not exist", null)
+                            return@setMethodCallHandler
+                        }
+                        val recognizer = TextRecognition.getClient(
+                            TextRecognizerOptions.DEFAULT_OPTIONS
+                        )
+                        var replied = false
+                        fun reply(errorCode: String?, message: String?, text: String? = null) {
+                            if (replied) return
+                            replied = true
+                            recognizer.close()
+                            if (errorCode != null) {
+                                result.error(errorCode, message, null)
+                            } else {
+                                result.success(text.orEmpty())
+                            }
+                        }
+                        try {
+                            val image = InputImage.fromFilePath(this, android.net.Uri.fromFile(file))
+                            recognizer.process(image)
+                                .addOnSuccessListener { reply(null, null, it.text) }
+                                .addOnFailureListener {
+                                    reply("SCAN_FAILED", it.message)
+                                }
+                        } catch (e: Exception) {
+                            reply("SCAN_FAILED", e.message)
+                        }
+                    }
+
                     else -> result.notImplemented()
                 }
             }
@@ -314,19 +363,52 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     @Suppress("DEPRECATION")
+    private fun ensureCameraPermission(result: MethodChannel.Result) {
+        if (checkSelfPermission(Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            result.success(true)
+            return
+        }
+        // A previous dialog may never have reported back (activity recreation).
+        pendingCameraPermissionResult?.success(false)
+        pendingCameraPermissionResult = result
+        try {
+            requestPermissions(
+                arrayOf(Manifest.permission.CAMERA),
+                CAMERA_PERMISSION_REQUEST_CODE
+            )
+        } catch (_: Exception) {
+            pendingCameraPermissionResult = null
+            result.success(false)
+        }
+    }
+
+    @Suppress("DEPRECATION")
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != POST_NOTIFICATIONS_REQUEST_CODE) return
-        val result = pendingNotificationPermissionResult ?: return
-        pendingNotificationPermissionResult = null
-        result.success(
-            grantResults.isNotEmpty() &&
-                grantResults[0] == PackageManager.PERMISSION_GRANTED
-        )
+        when (requestCode) {
+            POST_NOTIFICATIONS_REQUEST_CODE -> {
+                val result = pendingNotificationPermissionResult ?: return
+                pendingNotificationPermissionResult = null
+                result.success(
+                    grantResults.isNotEmpty() &&
+                        grantResults[0] == PackageManager.PERMISSION_GRANTED
+                )
+            }
+            CAMERA_PERMISSION_REQUEST_CODE -> {
+                val result = pendingCameraPermissionResult ?: return
+                pendingCameraPermissionResult = null
+                result.success(
+                    grantResults.isNotEmpty() &&
+                        grantResults[0] == PackageManager.PERMISSION_GRANTED
+                )
+            }
+        }
     }
 
     private fun showUpdateNotification(

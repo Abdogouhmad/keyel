@@ -11,6 +11,8 @@ class CardSection extends StatelessWidget {
     required this.numberController,
     required this.expiryController,
     required this.cardholderController,
+    required this.cvvController,
+    this.onScan,
     super.key,
   });
 
@@ -23,6 +25,12 @@ class CardSection extends StatelessWidget {
   /// Controller for the cardholder field.
   final TextEditingController cardholderController;
 
+  /// Controller for the security code (CVV) field.
+  final TextEditingController cvvController;
+
+  /// Starts the optional on-device card scan, when supported.
+  final VoidCallback? onScan;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -32,10 +40,24 @@ class CardSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.entryCardDetails,
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(color: scheme.onSurface),
+          Row(
+            children: [
+              Icon(Icons.credit_card_rounded, size: 18, color: scheme.primary),
+              const SizedBox(width: KeyelSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.entryCardDetails,
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: scheme.onSurface),
+                ),
+              ),
+              if (onScan != null)
+                TextButton.icon(
+                  onPressed: onScan,
+                  icon: const Icon(Icons.document_scanner_rounded, size: 17),
+                  label: Text(l10n.cardScanButton),
+                ),
+            ],
           ),
           const SizedBox(height: KeyelSpacing.sm + 2),
           TextField(
@@ -62,14 +84,26 @@ class CardSection extends StatelessWidget {
               ),
               const SizedBox(width: KeyelSpacing.sm + 4),
               Expanded(
-                flex: 2,
                 child: TextField(
-                  controller: cardholderController,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(labelText: l10n.entryCardholder),
+                  controller: cvvController,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  style: KeyelTheme.mono(context),
+                  decoration: InputDecoration(
+                    labelText: l10n.entrySecurityCodeCvv,
+                    hintText: '•••',
+                  ),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: KeyelSpacing.sm + 4),
+          TextField(
+            controller: cardholderController,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(labelText: l10n.entryCardholder),
           ),
         ],
       ),

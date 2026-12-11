@@ -19,6 +19,7 @@ class KeyelTotpDisplay extends StatefulWidget {
     required this.code,
     required this.onCopy,
     this.period = 30,
+    this.subtitle,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class KeyelTotpDisplay extends StatefulWidget {
 
   /// Token lifetime in seconds.
   final int period;
+
+  /// Optional status/parameter hint shown below the digits.
+  final String? subtitle;
 
   @override
   State<KeyelTotpDisplay> createState() => _KeyelTotpDisplayState();
@@ -47,6 +51,14 @@ class _KeyelTotpDisplayState extends State<KeyelTotpDisplay> {
       if (!mounted) return;
       setState(() => _remaining = _secondsRemaining());
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant KeyelTotpDisplay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.period != widget.period) {
+      _remaining = _secondsRemaining();
+    }
   }
 
   int _secondsRemaining() {
@@ -68,6 +80,7 @@ class _KeyelTotpDisplayState extends State<KeyelTotpDisplay> {
     final l10n = l10nOf(context);
     final urgent = _remaining <= 5;
     final accent = urgent ? scheme.weak : scheme.primary;
+    final codeColor = urgent ? scheme.weak : scheme.onSurface;
 
     final half = widget.code.length ~/ 2;
     final leading = widget.code.substring(0, half);
@@ -76,50 +89,65 @@ class _KeyelTotpDisplayState extends State<KeyelTotpDisplay> {
     return Row(
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    leading,
-                    style: KeyelTheme.mono(
-                      context,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
+          child: Semantics(
+            button: true,
+            label: l10n.entryCopy2FaCode,
+            child: InkWell(
+              onTap: widget.onCopy,
+              borderRadius: BorderRadius.circular(KeyelRadii.field),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: KeyelSpacing.xs,
+                  horizontal: KeyelSpacing.xs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          leading,
+                          style: KeyelTheme.mono(
+                            context,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 2,
+                          ).copyWith(color: codeColor),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: KeyelSpacing.sm,
+                          ),
+                          child: Text(
+                            '•',
+                            style: textTheme.headlineMedium?.copyWith(
+                              color: scheme.outlineVariant,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          trailing,
+                          style: KeyelTheme.mono(
+                            context,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 2,
+                          ).copyWith(color: codeColor),
+                        ),
+                      ],
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: KeyelSpacing.sm,
-                    ),
-                    child: Text(
-                      '•',
-                      style: textTheme.headlineMedium?.copyWith(
-                        color: scheme.outlineVariant,
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.subtitle ?? l10n.entryTotpTapToCopy,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: urgent ? scheme.weak : scheme.onSurfaceVariant,
                       ),
                     ),
-                  ),
-                  Text(
-                    trailing,
-                    style: KeyelTheme.mono(
-                      context,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                l10n.entryRefreshesAutomatically,
-                style: textTheme.labelSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
         const SizedBox(width: KeyelSpacing.sm),
@@ -140,7 +168,7 @@ class _KeyelTotpDisplayState extends State<KeyelTotpDisplay> {
               Text(
                 l10n.entrySecondsRemaining(_remaining),
                 style: textTheme.labelSmall?.copyWith(
-                  color: scheme.onSurface,
+                  color: urgent ? scheme.weak : scheme.onSurface,
                   fontWeight: FontWeight.w700,
                   fontFamily: KeyelTheme.monoFamily,
                 ),

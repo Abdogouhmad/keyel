@@ -13,9 +13,10 @@ git tag v0.X.0 && git push --tags
 > is historical. Releases are now cut by CI when a `pubspec.yaml`/`CHANGELOG.md`
 > bump lands on `main`; never push tags by hand. See `docs/DECISIONS.md`.
 >
-> **Current phase:** 2.0.0 (sync reliability and dependable same-Wi-Fi peer
-> discovery) is scoped in [`docs/roadmap_2.0.0.md`](roadmap_2.0.0.md).
-> 1.14.0 shipped; see [`CHANGELOG.md`](../CHANGELOG.md).
+> **Current phase:** 3.0.0 (optional card scanning, entry creation, two-factor
+> and settings polish) has shipped; see [`CHANGELOG.md`](../CHANGELOG.md).
+> The 2.0.0 sync work remains documented in
+> [`docs/roadmap_2.0.0.md`](roadmap_2.0.0.md).
 
 **Rules for the whole project**
 - Crypto code gets tests before it gets UI.
@@ -49,6 +50,7 @@ git tag v0.X.0 && git push --tags
 | 1.13.1 | Portable CPU builds, storage hardening, same-Wi-Fi sync | 1 week | ☑ |
 | 1.14.0 | Desktop responsiveness and overlay crash fix | 1 week | ☑ |
 | 2.0.0 | Sync merge reliability and same-Wi-Fi discovery | 1 week | ☑ |
+| 3.0.0 | Card scanning, entry creation, two-factor and settings polish | 1 week | ☑ |
 
 Estimates assume part-time work. Adjust to your pace.
 

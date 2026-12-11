@@ -102,6 +102,9 @@ dependencies {
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
     // The watch app is a separate APK (`:wear`), built and shipped alongside
     // the handheld build rather than bundled: AGP 9 removed `wearApp`.
+    // Bundled on-device OCR for the optional card scan. The bundled model is
+    // used (not the Play-services download variant) so scanning works offline.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
 
 // ---------------------------------------------------------------------------

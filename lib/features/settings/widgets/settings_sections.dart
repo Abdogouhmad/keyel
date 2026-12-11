@@ -11,37 +11,56 @@ import 'package:keyel/features/settings/widgets/settings_widgets.dart';
 import 'package:keyel/ui/keyel.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
 
-/// Appearance section on the settings screen.
+/// Personalization section (appearance and language) on the settings screen.
 class SettingsAppearanceSection extends StatelessWidget {
-  /// Creates the appearance section.
-  const new({required this.appearance, super.key});
+  /// Creates the personalization section.
+  const new({
+    required this.appearance,
+    this.languageLabel,
+    this.onLanguageTap,
+    super.key,
+  });
 
   /// Current appearance state.
   final AppearanceState appearance;
 
+  /// Active language display label, shown when [onLanguageTap] is provided.
+  final String? languageLabel;
+
+  /// Opens the language picker dialog.
+  final VoidCallback? onLanguageTap;
+
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final l10n = l10nOf(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingsSectionShell(
+      label: l10n.settingsCategoryPersonalization,
+      icon: Icons.palette_outlined,
+      bottomSpacing: KeyelSpacing.lg,
       children: [
-        KeyelSectionLabel(
-          label: l10n.appearanceTitle,
-          icon: Icons.palette_outlined,
+        SettingsRow(
+          icon: Icons.color_lens_outlined,
+          title: l10n.prefAppearanceColorsTitle,
+          subtitle:
+              '${KeyelPaletteX.themeModeLabel(appearance.themeMode)} • ${appearance.palette.label}'
+              '${appearance.amoledBlack ? " • AMOLED" : ""}',
+          onTap: () => unawaited(context.push(KeyelRoutes.appearance)),
         ),
-        const SizedBox(height: KeyelSpacing.sm),
-        SettingsCard(
-          children: [
-            SettingsRow(
-              icon: Icons.color_lens_outlined,
-              title: l10n.prefAppearanceColorsTitle,
-              subtitle:
-                  '${KeyelPaletteX.themeModeLabel(appearance.themeMode)} • ${appearance.palette.label}'
-                  '${appearance.amoledBlack ? " • AMOLED" : ""}',
-              onTap: () => unawaited(context.push(KeyelRoutes.appearance)),
+        if (onLanguageTap != null)
+          SettingsRow(
+            icon: Icons.language_rounded,
+            title: l10n.settingsLanguageTitle,
+            subtitle: l10n.settingsLanguageSubtitle,
+            trailing: Text(
+              languageLabel ?? '',
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ],
-        ),
+            onTap: onLanguageTap,
+          ),
       ],
     );
   }
@@ -108,81 +127,74 @@ class SettingsSecuritySection extends StatelessWidget {
     final l10n = l10nOf(context);
     final unlocked = status == VaultStatus.unlocked;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingsSectionShell(
+      label: l10n.prefSecurityAccessSection,
+      icon: Icons.shield_rounded,
+      bottomSpacing: KeyelSpacing.lg,
       children: [
-        KeyelSectionLabel(
-          label: l10n.prefSecurityAccessSection,
-          icon: Icons.shield_rounded,
+        if (unlocked)
+          SettingsRow(
+            icon: Icons.lock_outline_rounded,
+            title: l10n.prefLockVaultNow,
+            subtitle: l10n.prefLockVaultSubtitle,
+            onTap: onLockNow,
+          ),
+        if (unlocked)
+          SettingsRow(
+            icon: Icons.password_rounded,
+            title: l10n.prefChangeMasterPasswordRow,
+            subtitle: l10n.prefChangeMasterSubtitle,
+            onTap: onChangeMaster,
+          ),
+        SettingsRow(
+          icon: Icons.timer_outlined,
+          title: l10n.autoLockTitle,
+          subtitle: l10n.prefAutoLockSubtitle,
+          trailing: Text(
+            autoLockLabel(autoLockDelay),
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          onTap: onAutoLock,
         ),
-        const SizedBox(height: KeyelSpacing.sm),
-        SettingsCard(
-          children: [
-            if (unlocked)
-              SettingsRow(
-                icon: Icons.lock_outline_rounded,
-                title: l10n.prefLockVaultNow,
-                subtitle: l10n.prefLockVaultSubtitle,
-                onTap: onLockNow,
-              ),
-            if (unlocked)
-              SettingsRow(
-                icon: Icons.password_rounded,
-                title: l10n.prefChangeMasterPasswordRow,
-                subtitle: l10n.prefChangeMasterSubtitle,
-                onTap: onChangeMaster,
-              ),
-            SettingsRow(
-              icon: Icons.timer_outlined,
-              title: l10n.autoLockTitle,
-              subtitle: l10n.prefAutoLockSubtitle,
-              trailing: Text(
-                autoLockLabel(autoLockDelay),
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
+        SettingsRow(
+          icon: Icons.fingerprint_rounded,
+          title: l10n.prefBiometricUnlockTitle,
+          subtitle: l10n.prefBiometricUnlockSubtitle,
+          trailing: biometricBusy
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Switch.adaptive(
+                  value: biometricEnabled,
+                  onChanged: onToggleBiometric,
                 ),
-              ),
-              onTap: onAutoLock,
+        ),
+        SettingsRow(
+          icon: Icons.content_paste_off_rounded,
+          title: l10n.clipboardTitle,
+          subtitle: l10n.prefClipboardSubtitle,
+          trailing: Text(
+            clipboardLabel(clipboardSeconds),
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
             ),
-            SettingsRow(
-              icon: Icons.fingerprint_rounded,
-              title: l10n.prefBiometricUnlockTitle,
-              subtitle: l10n.prefBiometricUnlockSubtitle,
-              trailing: biometricBusy
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Switch.adaptive(
-                      value: biometricEnabled,
-                      onChanged: onToggleBiometric,
-                    ),
-            ),
-            SettingsRow(
-              icon: Icons.content_paste_off_rounded,
-              title: l10n.clipboardTitle,
-              subtitle: l10n.prefClipboardSubtitle,
-              trailing: Text(
-                clipboardLabel(clipboardSeconds),
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              onTap: onClipboard,
-            ),
-            SettingsRow(
-              icon: Icons.no_photography_rounded,
-              title: l10n.screenshotTitle,
-              subtitle: l10n.prefScreenshotSubtitle,
-              trailing: Switch.adaptive(
-                value: screenshotProtection,
-                onChanged: onScreenshotProtectionChanged,
-              ),
-            ),
-          ],
+          ),
+          onTap: onClipboard,
+        ),
+        SettingsRow(
+          icon: Icons.no_photography_rounded,
+          title: l10n.screenshotTitle,
+          subtitle: l10n.prefScreenshotSubtitle,
+          trailing: Switch.adaptive(
+            value: screenshotProtection,
+            onChanged: onScreenshotProtectionChanged,
+          ),
         ),
       ],
     );
@@ -251,98 +263,140 @@ class SettingsAutofillSection extends StatelessWidget {
     final enabled = autofillEnabled;
     final passkeysSupported = passkeyProviderSupported;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingsSectionShell(
+      label: l10n.prefAutofillPasskeysSection,
+      icon: Icons.auto_awesome_rounded,
+      bottomSpacing: KeyelSpacing.lg,
       children: [
-        KeyelSectionLabel(
-          label: l10n.prefAutofillPasskeysSection,
-          icon: Icons.auto_awesome_rounded,
+        SettingsRow(
+          icon: enabled == true
+              ? Icons.check_circle_outline_rounded
+              : Icons.app_registration_rounded,
+          title: l10n.prefAutofillServiceTitle,
+          subtitle: enabled == null
+              ? l10n.prefCheckingStatus
+              : enabled
+              ? l10n.prefAutofillEnabledSubtitle
+              : l10n.prefAutofillDisabledSubtitle,
+          trailing: enabled == true
+              ? Icon(Icons.check_circle_rounded, color: scheme.primary)
+              : null,
+          onTap: onOpenSettings,
         ),
-        const SizedBox(height: KeyelSpacing.sm),
-        SettingsCard(
-          children: [
-            SettingsRow(
-              icon: enabled == true
-                  ? Icons.check_circle_outline_rounded
-                  : Icons.app_registration_rounded,
-              title: l10n.prefAutofillServiceTitle,
-              subtitle: enabled == null
-                  ? l10n.prefCheckingStatus
-                  : enabled
-                  ? l10n.prefAutofillEnabledSubtitle
-                  : l10n.prefAutofillDisabledSubtitle,
-              trailing: enabled == true
-                  ? Icon(Icons.check_circle_rounded, color: scheme.primary)
-                  : null,
-              onTap: onOpenSettings,
-            ),
-            SettingsRow(
-              icon: Icons.key_rounded,
-              title: l10n.prefPasskeyProviderTitle,
-              subtitle: passkeysSupported == null
-                  ? l10n.prefCheckingDeviceSupport
-                  : passkeysSupported
-                  ? l10n.prefPasskeySupportedSubtitle
-                  : l10n.prefPasskeyUnsupportedSubtitle,
-              trailing: passkeysSupported == false
-                  ? Icon(
-                      Icons.info_outline_rounded,
-                      color: scheme.onSurfaceVariant,
-                    )
-                  : null,
-              onTap: passkeysSupported == true
-                  ? onOpenCredentialProviderSettings
-                  : null,
-            ),
-            SettingsRow(
-              icon: Icons.save_rounded,
-              title: l10n.prefAskToSaveTitle,
-              subtitle: l10n.prefAskToSaveSubtitle,
-              trailing: Switch.adaptive(
-                value: askToSave,
-                onChanged: onAskToSaveChanged,
-              ),
-            ),
-            SettingsRow(
-              icon: Icons.language_rounded,
-              title: l10n.prefMatchModeTitle,
-              subtitle: matchMode == 'exact'
-                  ? l10n.prefMatchModeExact
-                  : l10n.prefMatchModeDomain,
-              onTap: onToggleMatchMode,
-            ),
-            SettingsRow(
-              icon: Icons.verified_user_outlined,
-              title: l10n.autofillVerifiedTitle,
-              subtitle: l10n.autofillVerifiedSubtitle,
-              trailing: Switch.adaptive(
-                value: verifiedOnly,
-                onChanged: onVerifiedOnlyChanged,
-              ),
-            ),
-            SettingsRow(
-              icon: Icons.block_rounded,
-              title: l10n.autofillNeverTitle,
-              subtitle: neverForSitesCount == 0
-                  ? l10n.autofillNeverSubtitle
-                  : l10n.autofillNeverCount(neverForSitesCount),
-              trailing: Text(l10n.actionManage),
-              onTap: onManageNeverSites,
-            ),
-          ],
+        SettingsRow(
+          icon: Icons.key_rounded,
+          title: l10n.prefPasskeyProviderTitle,
+          subtitle: passkeysSupported == null
+              ? l10n.prefCheckingDeviceSupport
+              : passkeysSupported
+              ? l10n.prefPasskeySupportedSubtitle
+              : l10n.prefPasskeyUnsupportedSubtitle,
+          trailing: passkeysSupported == false
+              ? Icon(Icons.info_outline_rounded, color: scheme.onSurfaceVariant)
+              : null,
+          onTap: passkeysSupported == true
+              ? onOpenCredentialProviderSettings
+              : null,
+        ),
+        SettingsRow(
+          icon: Icons.save_rounded,
+          title: l10n.prefAskToSaveTitle,
+          subtitle: l10n.prefAskToSaveSubtitle,
+          trailing: Switch.adaptive(
+            value: askToSave,
+            onChanged: onAskToSaveChanged,
+          ),
+        ),
+        SettingsRow(
+          icon: Icons.language_rounded,
+          title: l10n.prefMatchModeTitle,
+          subtitle: matchMode == 'exact'
+              ? l10n.prefMatchModeExact
+              : l10n.prefMatchModeDomain,
+          onTap: onToggleMatchMode,
+        ),
+        SettingsRow(
+          icon: Icons.verified_user_outlined,
+          title: l10n.autofillVerifiedTitle,
+          subtitle: l10n.autofillVerifiedSubtitle,
+          trailing: Switch.adaptive(
+            value: verifiedOnly,
+            onChanged: onVerifiedOnlyChanged,
+          ),
+        ),
+        SettingsRow(
+          icon: Icons.block_rounded,
+          title: l10n.autofillNeverTitle,
+          subtitle: neverForSitesCount == 0
+              ? l10n.autofillNeverSubtitle
+              : l10n.autofillNeverCount(neverForSitesCount),
+          trailing: Text(l10n.actionManage),
+          onTap: onManageNeverSites,
         ),
       ],
     );
   }
 }
 
-/// Storage, diagnostics and about section on the settings screen.
-class SettingsStorageSection extends StatelessWidget {
-  /// Creates the storage/diagnostics section.
+/// Data, backup and destructive storage actions.
+class SettingsDataSection extends StatelessWidget {
+  /// Creates the data section.
+  const new({required this.onFactoryReset, super.key});
+
+  /// Starts the factory reset flow.
+  final VoidCallback onFactoryReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+
+    return SettingsSectionShell(
+      label: l10n.settingsCategoryData,
+      icon: Icons.inventory_2_outlined,
+      bottomSpacing: KeyelSpacing.lg,
+      children: [
+        SettingsRow(
+          icon: Icons.cloud_sync_outlined,
+          title: l10n.prefCrossDeviceSyncTitle,
+          subtitle: l10n.prefCrossDeviceSyncSubtitle,
+          onTap: () => unawaited(context.push(KeyelRoutes.sync)),
+        ),
+        SettingsRow(
+          icon: Icons.folder_rounded,
+          title: l10n.foldersTitle,
+          subtitle: l10n.prefFoldersSubtitle,
+          onTap: () => unawaited(context.push(KeyelRoutes.folders)),
+        ),
+        SettingsRow(
+          icon: Icons.swap_vert_rounded,
+          title: l10n.prefBackupImportTitle,
+          subtitle: l10n.prefBackupImportSubtitle,
+          onTap: () => unawaited(context.push(KeyelRoutes.importExport)),
+        ),
+        SettingsRow(
+          icon: Icons.delete_outline_rounded,
+          title: l10n.trashTitle,
+          subtitle: l10n.prefTrashSubtitle,
+          onTap: () => unawaited(context.push(KeyelRoutes.trash)),
+        ),
+        SettingsRow(
+          icon: Icons.delete_forever_rounded,
+          title: l10n.prefFactoryResetVaultTitle,
+          subtitle: l10n.prefFactoryResetVaultSubtitle,
+          destructive: true,
+          onTap: onFactoryReset,
+        ),
+      ],
+    );
+  }
+}
+
+/// Updates, licenses and support.
+class SettingsAboutSection extends StatelessWidget {
+  /// Creates the about/help section.
   const new({
     required this.hasUpdate,
     required this.updateVersion,
-    required this.onFactoryReset,
     required this.onReportProblem,
     super.key,
   });
@@ -353,9 +407,6 @@ class SettingsStorageSection extends StatelessWidget {
   /// Version of the available update, when there is one.
   final String? updateVersion;
 
-  /// Starts factory reset flow.
-  final VoidCallback onFactoryReset;
-
   /// Shares a diagnostics report.
   final VoidCallback onReportProblem;
 
@@ -365,99 +416,55 @@ class SettingsStorageSection extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final l10n = l10nOf(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingsSectionShell(
+      label: l10n.settingsCategoryAbout,
+      icon: Icons.info_outline_rounded,
+      bottomSpacing: KeyelSpacing.lg,
       children: [
-        KeyelSectionLabel(
-          label: l10n.prefStorageDiagnosticsSection,
-          icon: Icons.storage_rounded,
+        SettingsRow(
+          icon: Icons.system_update_rounded,
+          title: l10n.prefSoftwareUpdateRowTitle,
+          subtitle: hasUpdate && updateVersion != null
+              ? l10n.prefUpdateAvailable(updateVersion!)
+              : l10n.prefVersionUpToDate(AppInfo.version),
+          trailing: hasUpdate
+              ? Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.tertiaryContainer,
+                    borderRadius: BorderRadius.circular(KeyelRadii.pill),
+                  ),
+                  child: Text(
+                    l10n.prefNewBadge,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: scheme.onTertiaryContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                )
+              : Icon(context.forwardChevron),
+          onTap: () => unawaited(context.push(KeyelRoutes.softwareUpdate)),
         ),
-        const SizedBox(height: KeyelSpacing.sm),
-        SettingsCard(
-          children: [
-            SettingsRow(
-              icon: Icons.cloud_sync_outlined,
-              title: l10n.prefCrossDeviceSyncTitle,
-              subtitle: l10n.prefCrossDeviceSyncSubtitle,
-              onTap: () => unawaited(context.push(KeyelRoutes.sync)),
-            ),
-            SettingsRow(
-              icon: Icons.folder_rounded,
-              title: l10n.foldersTitle,
-              subtitle: l10n.prefFoldersSubtitle,
-              onTap: () => unawaited(context.push(KeyelRoutes.folders)),
-            ),
-            SettingsRow(
-              icon: Icons.swap_vert_rounded,
-              title: l10n.prefBackupImportTitle,
-              subtitle: l10n.prefBackupImportSubtitle,
-              onTap: () => unawaited(context.push(KeyelRoutes.importExport)),
-            ),
-            SettingsRow(
-              icon: Icons.delete_outline_rounded,
-              title: l10n.trashTitle,
-              subtitle: l10n.prefTrashSubtitle,
-              onTap: () => unawaited(context.push(KeyelRoutes.trash)),
-            ),
-            SettingsRow(
-              icon: Icons.delete_forever_rounded,
-              title: l10n.prefFactoryResetVaultTitle,
-              subtitle: l10n.prefFactoryResetVaultSubtitle,
-              trailing: Icon(context.forwardChevron, color: Colors.red),
-              onTap: onFactoryReset,
-            ),
-            SettingsRow(
-              icon: Icons.bug_report_outlined,
-              title: l10n.reportProblem,
-              subtitle: l10n.prefReportProblemSubtitle,
-              onTap: onReportProblem,
-            ),
-            SettingsRow(
-              icon: Icons.construction_rounded,
-              title: l10n.prefBridgeDiagnosticsTitle,
-              subtitle: l10n.prefBridgeDiagnosticsSubtitle,
-              onTap: () => unawaited(context.push(KeyelRoutes.debug)),
-            ),
-            SettingsRow(
-              icon: Icons.system_update_rounded,
-              title: l10n.prefSoftwareUpdateRowTitle,
-              subtitle: hasUpdate && updateVersion != null
-                  ? l10n.prefUpdateAvailable(updateVersion!)
-                  : l10n.prefVersionUpToDate(AppInfo.version),
-              trailing: hasUpdate
-                  ? Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.tertiaryContainer,
-                        borderRadius: BorderRadius.circular(KeyelRadii.pill),
-                      ),
-                      child: Text(
-                        l10n.prefNewBadge,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: scheme.onTertiaryContainer,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    )
-                  : Icon(context.forwardChevron),
-              onTap: () => unawaited(context.push(KeyelRoutes.softwareUpdate)),
-            ),
-            SettingsRow(
-              icon: Icons.gavel_rounded,
-              title: l10n.prefOpenSourceLicensesTitle,
-              subtitle: l10n.prefOpenSourceLicensesSubtitle,
-              onTap: () {
-                showLicensePage(
-                  context: context,
-                  applicationName: 'Keyel',
-                  applicationVersion: AppInfo.version,
-                );
-              },
-            ),
-          ],
+        SettingsRow(
+          icon: Icons.bug_report_outlined,
+          title: l10n.reportProblem,
+          subtitle: l10n.prefReportProblemSubtitle,
+          onTap: onReportProblem,
+        ),
+        SettingsRow(
+          icon: Icons.gavel_rounded,
+          title: l10n.prefOpenSourceLicensesTitle,
+          subtitle: l10n.prefOpenSourceLicensesSubtitle,
+          onTap: () {
+            showLicensePage(
+              context: context,
+              applicationName: 'Keyel',
+              applicationVersion: AppInfo.version,
+            );
+          },
         ),
       ],
     );
@@ -472,21 +479,17 @@ class SettingsWatchSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = l10nOf(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingsSectionShell(
+      label: l10n.settingsCategoryDevices,
+      icon: Icons.watch_rounded,
+      bottomSpacing: KeyelSpacing.lg,
       children: [
-        KeyelSectionLabel(label: l10n.wearTitle, icon: Icons.watch_rounded),
-        const SizedBox(height: KeyelSpacing.sm),
-        SettingsCard(
-          children: [
-            SettingsRow(
-              icon: Icons.password_outlined,
-              title: l10n.wearTitle,
-              subtitle: l10n.wearInfo,
-              trailing: Text(l10n.actionOpen),
-              onTap: () => unawaited(context.push(KeyelRoutes.watchCodes)),
-            ),
-          ],
+        SettingsRow(
+          icon: Icons.password_outlined,
+          title: l10n.wearTitle,
+          subtitle: l10n.wearInfo,
+          trailing: Text(l10n.actionOpen),
+          onTap: () => unawaited(context.push(KeyelRoutes.watchCodes)),
         ),
       ],
     );

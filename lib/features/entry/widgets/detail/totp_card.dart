@@ -18,6 +18,7 @@ class EntryTotpCard extends StatefulWidget {
     required this.entryId,
     required this.onCopy,
     this.period = 30,
+    this.algorithm,
     this.loadCode,
     this.now = DateTime.now,
     super.key,
@@ -31,6 +32,9 @@ class EntryTotpCard extends StatefulWidget {
 
   /// Fallback period used before the first code arrives.
   final int period;
+
+  /// Optional TOTP hash algorithm label shown on the card.
+  final TotpAlgorithmDto? algorithm;
 
   /// Optional code source for tests. Production always uses the Rust bridge.
   final Future<TotpCodeDto> Function(String entryId)? loadCode;
@@ -49,6 +53,7 @@ class _EntryTotpCardState extends State<EntryTotpCard>
   int _counter = -1;
   int _period = 30;
   bool _foreground = true;
+  bool _failed = false;
 
   /// Invalidates a refresh that is still waiting on the Rust bridge.
   int _generation = 0;
@@ -133,6 +138,7 @@ class _EntryTotpCardState extends State<EntryTotpCard>
         _code = code;
         _counter = currentCounter;
         _period = code.period;
+        _failed = false;
       });
     } on Object catch (_) {
       if (!mounted || generation != _generation) return;
@@ -142,6 +148,7 @@ class _EntryTotpCardState extends State<EntryTotpCard>
       setState(() {
         _code = null;
         _counter = now ~/ _period;
+        _failed = true;
       });
     }
   }
@@ -167,30 +174,66 @@ class _EntryTotpCardState extends State<EntryTotpCard>
         ? _code
         : null;
 
+    final algLabel = switch (widget.algorithm) {
+      TotpAlgorithmDto.sha256 => 'SHA-256',
+      TotpAlgorithmDto.sha512 => 'SHA-512',
+      TotpAlgorithmDto.sha1 || null => null,
+    };
+
     return KeyelSectionCard(
       title: l10n.entryTwoFactorCode,
       icon: Icons.phonelink_lock_rounded,
       showBorder: true,
+      trailing: algLabel == null
+          ? null
+          : KeyelBadge(label: algLabel, compact: true),
       child: code == null
-          ? Row(
-              children: [
-                SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: scheme.primary,
-                  ),
-                ),
-                const SizedBox(width: KeyelSpacing.sm),
-                Text(
-                  l10n.entryLoadingCode,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            )
+          ? _failed
+                ? Row(
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        size: 18,
+                        color: scheme.error,
+                      ),
+                      const SizedBox(width: KeyelSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.entryTotpCodeUnavailable,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          setState(() => _failed = false);
+                          unawaited(_refresh());
+                        },
+                        icon: const Icon(Icons.refresh_rounded, size: 17),
+                        label: Text(l10n.actionRetry),
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: scheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: KeyelSpacing.sm),
+                      Text(
+                        l10n.entryLoadingCode,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  )
           : KeyelTotpDisplay(
               code: code.code,
               period: code.period,

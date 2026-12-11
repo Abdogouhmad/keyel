@@ -12,7 +12,6 @@ class LoginFields extends StatelessWidget {
   /// Creates the stacked login fields.
   const new({
     required this.usernameController,
-    required this.onSuggestion,
     required this.passwordController,
     required this.strength,
     required this.obscure,
@@ -22,15 +21,14 @@ class LoginFields extends StatelessWidget {
     required this.websiteController,
     required this.onScan,
     required this.onManual,
+    this.onRemove,
     this.totpConfigured = false,
+    this.totpSummary,
     super.key,
   });
 
   /// Controller for the username field.
   final TextEditingController usernameController;
-
-  /// Called when the username suggestion chip is tapped.
-  final VoidCallback onSuggestion;
 
   /// Controller for the password field.
   final TextEditingController passwordController;
@@ -59,17 +57,20 @@ class LoginFields extends StatelessWidget {
   /// Called when the manual TOTP entry button is tapped.
   final VoidCallback onManual;
 
+  /// Called when the stored two-factor secret should be removed.
+  final VoidCallback? onRemove;
+
   /// Whether the login already has a TOTP secret.
   final bool totpConfigured;
+
+  /// Optional TOTP parameter summary shown when configured.
+  final String? totpSummary;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        UsernameSection(
-          controller: usernameController,
-          onSuggestion: onSuggestion,
-        ),
+        UsernameSection(controller: usernameController),
         const SizedBox(height: KeyelSpacing.md),
         PasswordSection(
           controller: passwordController,
@@ -85,7 +86,9 @@ class LoginFields extends StatelessWidget {
         TotpSection(
           onScan: onScan,
           onManual: onManual,
+          onRemove: onRemove,
           configured: totpConfigured,
+          summary: totpSummary,
         ),
       ],
     );

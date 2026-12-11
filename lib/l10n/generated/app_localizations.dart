@@ -1388,12 +1388,6 @@ abstract class AppLocalizations {
   /// **'Hide value'**
   String get entryHideValue;
 
-  /// User-facing copy: "History".
-  ///
-  /// In en, this message translates to:
-  /// **'History'**
-  String get entryHistory;
-
   /// User-facing copy: "All".
   ///
   /// In en, this message translates to:
@@ -1634,12 +1628,6 @@ abstract class AppLocalizations {
   /// **'{label} password ({count} chars)'**
   String entryPasswordHealth(String label, num count);
 
-  /// User-facing copy: "Password history arrives with encrypted storage.".
-  ///
-  /// In en, this message translates to:
-  /// **'Password history arrives with encrypted storage.'**
-  String get entryPasswordHistorySoon;
-
   /// User-facing copy: "Score: {score}%".
   ///
   /// In en, this message translates to:
@@ -1661,7 +1649,7 @@ abstract class AppLocalizations {
   /// User-facing copy: "Camera scanning arrives in a later update. Enter the key manually for now.".
   ///
   /// In en, this message translates to:
-  /// **'Camera scanning arrives in a later update. Enter the key manually for now.'**
+  /// **'Camera scanning isn\'t available here. Enter the key manually.'**
   String get entryQrScanUnavailable;
 
   /// User-facing copy: "Refreshes automatically".
@@ -1796,12 +1784,6 @@ abstract class AppLocalizations {
   /// **'{label} ({bits} bits) - {descriptor}'**
   String entryStrengthSummary(String label, num bits, String descriptor);
 
-  /// User-facing copy: "Suggestion:".
-  ///
-  /// In en, this message translates to:
-  /// **'Suggestion:'**
-  String get entrySuggestion;
-
   /// User-facing copy: "Service or app name".
   ///
   /// In en, this message translates to:
@@ -1879,12 +1861,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Entry updated.'**
   String get entryUpdated;
-
-  /// User-facing copy: "Use suggested email".
-  ///
-  /// In en, this message translates to:
-  /// **'Use suggested email'**
-  String get entryUseSuggestedEmail;
 
   /// User-facing copy: "Username copied to clipboard".
   ///
@@ -3152,18 +3128,6 @@ abstract class AppLocalizations {
   /// **'Biometrics are not available on this device.'**
   String get prefBiometricsUnavailable;
 
-  /// Settings UI copy: bridge diagnostics subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Raw FRB bridge operations and diagnostics'**
-  String get prefBridgeDiagnosticsSubtitle;
-
-  /// Settings UI copy: bridge diagnostics title.
-  ///
-  /// In en, this message translates to:
-  /// **'Bridge diagnostics & test suite'**
-  String get prefBridgeDiagnosticsTitle;
-
   /// Settings UI copy: change master password row.
   ///
   /// In en, this message translates to:
@@ -3578,23 +3542,11 @@ abstract class AppLocalizations {
   /// **'Security & Access'**
   String get prefSecurityAccessSection;
 
-  /// Settings UI copy: security subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Security tuned for this device, kept local.'**
-  String get prefSecuritySubtitle;
-
   /// Settings UI copy: software update row title.
   ///
   /// In en, this message translates to:
   /// **'Software update'**
   String get prefSoftwareUpdateRowTitle;
-
-  /// Settings UI copy: storage diagnostics section.
-  ///
-  /// In en, this message translates to:
-  /// **'Storage & Diagnostics'**
-  String get prefStorageDiagnosticsSection;
 
   /// Settings UI copy: storage not initialized.
   ///
@@ -3689,12 +3641,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {version} • Up to date'**
   String prefVersionUpToDate(String version);
-
-  /// Settings UI copy: your vault.
-  ///
-  /// In en, this message translates to:
-  /// **'Your vault'**
-  String get prefYourVault;
 
   /// Action on missing-2FA tiles.
   ///
@@ -5351,6 +5297,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resize the list pane'**
   String get paneResizeLabel;
+
+  /// Title of the new-item type picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to your vault'**
+  String get newItemTitle;
+
+  /// Subtitle of the new-item type picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a type. You can add more details afterwards.'**
+  String get newItemSubtitle;
+
+  /// Subtitle of the Login tile in the new-item picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Website, username and password'**
+  String get newItemLoginSubtitle;
+
+  /// Subtitle of the Card tile in the new-item picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Number, expiry and cardholder'**
+  String get newItemCardSubtitle;
+
+  /// Subtitle of the Note tile in the new-item picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Private text kept encrypted'**
+  String get newItemNoteSubtitle;
+
+  /// Tile that starts card scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a card'**
+  String get newItemScanCardTitle;
+
+  /// Subtitle of the card-scan tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the details with your camera'**
+  String get newItemScanCardSubtitle;
+
+  /// Shown when card scanning is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Card scanning needs an Android camera. Choose Card to type it instead.'**
+  String get newItemScanCardUnsupported;
+
+  /// Button that scans a payment card.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan card'**
+  String get cardScanButton;
+
+  /// Title of the card photo source sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a card from a photo'**
+  String get cardScanSheetTitle;
+
+  /// Card scan source: camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get cardScanCamera;
+
+  /// Card scan source: existing photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get cardScanGallery;
+
+  /// Privacy and framing hint for card scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Lay the card flat, fill the frame and keep it well lit. The photo is read on this device and deleted right after.'**
+  String get cardScanHint;
+
+  /// Progress label while a card photo is processed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading card…'**
+  String get cardScanWorking;
+
+  /// Card scan could not find a valid number.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read a card number. Try again or type it manually.'**
+  String get cardScanFailed;
+
+  /// Card scan succeeded and filled the fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Card details filled in. Review them before saving.'**
+  String get cardScanSuccess;
+
+  /// Card scanning unsupported platform.
+  ///
+  /// In en, this message translates to:
+  /// **'Card scanning isn\'t available on this device.'**
+  String get cardScanUnavailable;
+
+  /// Card scan camera permission denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access was denied. Allow it in system settings or type the card manually.'**
+  String get cardScanPermission;
+
+  /// Character count shown in the note editor.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No characters} =1{1 character} other{{count} characters}}'**
+  String entryNoteCharacters(num count);
+
+  /// Button that opens the full-screen note editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get entryNoteExpand;
+
+  /// Title of the full-screen note editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure note'**
+  String get entryNoteEditorTitle;
+
+  /// Hint inside the full-screen note editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Write recovery codes, instructions or anything private. The text is encrypted in your vault.'**
+  String get entryNoteEditorHint;
+
+  /// Close button of the full-screen note editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get entryNoteDone;
+
+  /// Title of the 2FA QR scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan setup QR code'**
+  String get entryQrScanTitle;
+
+  /// Hint shown over the 2FA QR scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code shown by your provider.'**
+  String get entryQrScanHint;
+
+  /// Turn the scanner flashlight on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn flashlight on'**
+  String get entryQrScanTorchOn;
+
+  /// Turn the scanner flashlight off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn flashlight off'**
+  String get entryQrScanTorchOff;
+
+  /// Fallback action from the 2FA QR scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the key manually'**
+  String get entryQrScanManual;
+
+  /// A scanned QR code was not a valid TOTP setup code.
+  ///
+  /// In en, this message translates to:
+  /// **'That QR code isn\'t a two-factor setup code. Try another code or enter the key manually.'**
+  String get entryQrScanInvalid;
+
+  /// 2FA scanner camera permission denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access was denied. Allow it in system settings or enter the key manually.'**
+  String get entryQrScanPermission;
+
+  /// Primary action to add 2FA by scanning a QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get entryTotpScanQr;
+
+  /// Remove the stored two-factor secret from an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove 2FA'**
+  String get entryTotpRemove;
+
+  /// Confirmation after clearing a TOTP secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor removed. Save the entry to apply.'**
+  String get entryTotpRemoved;
+
+  /// Paste a TOTP setup key or link from the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get entryTotpSetupPaste;
+
+  /// Scan a TOTP setup QR code from the setup dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get entryTotpSetupScan;
+
+  /// A TOTP code could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Code unavailable'**
+  String get entryTotpCodeUnavailable;
+
+  /// Hint under a live TOTP code telling the user they can tap to copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap code to copy'**
+  String get entryTotpTapToCopy;
+
+  /// Toggle for TOTP algorithm, digit count and period in manual setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced options'**
+  String get entryTotpAdvanced;
+
+  /// Label for TOTP code length (6 or 8 digits).
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get entryTotpDigits;
+
+  /// Label for TOTP rotation interval (30s or 60s).
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get entryTotpPeriod;
+
+  /// Settings category: vault access and lifecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get settingsCategoryVault;
+
+  /// Settings category: theme, accent palette and language.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & language'**
+  String get settingsCategoryPersonalization;
+
+  /// Settings category: folders, sync, backup and trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & backup'**
+  String get settingsCategoryData;
+
+  /// Settings category: companion devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get settingsCategoryDevices;
+
+  /// Settings category: updates, licenses and support.
+  ///
+  /// In en, this message translates to:
+  /// **'About & help'**
+  String get settingsCategoryAbout;
+
+  /// Placeholder of the settings search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchHint;
+
+  /// Empty state of the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'No settings match your search.'**
+  String get settingsNoResults;
+
+  /// Action to clear the settings search query.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get settingsClearSearch;
 }
 
 class _AppLocalizationsDelegate

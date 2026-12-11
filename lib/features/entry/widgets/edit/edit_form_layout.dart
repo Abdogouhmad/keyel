@@ -7,6 +7,9 @@ import 'package:keyel/core/security/password_strength.dart';
 import 'package:keyel/data/vault_session_provider.dart';
 import 'package:keyel/features/entry/entry_edit_controller.dart';
 import 'package:keyel/features/entry/models/entry_icon.dart';
+import 'package:keyel/features/entry/scan/card_scan.dart';
+import 'package:keyel/features/entry/scan/card_scan_flow.dart';
+import 'package:keyel/features/entry/scan/qr_scanner_screen.dart';
 import 'package:keyel/features/entry/vault_entry.dart';
 import 'package:keyel/features/entry/widgets/edit/card_section.dart';
 import 'package:keyel/features/entry/widgets/edit/custom_fields_section.dart';
@@ -22,6 +25,7 @@ import 'package:keyel/features/entry/widgets/edit/username_section.dart';
 import 'package:keyel/features/entry/widgets/edit/website_section.dart';
 import 'package:keyel/features/folders/folder_picker_sheet.dart';
 import 'package:keyel/src/rust/api/models.dart';
+import 'package:keyel/src/rust/api/totp.dart' as totp_api;
 import 'package:keyel/ui/keyel.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
 
@@ -219,7 +223,9 @@ class _EditFormLayoutState extends ConsumerState<EditFormLayout> {
       TotpSection(
         onScan: _scanQr,
         onManual: _enterTotpManually,
+        onRemove: _removeTotp,
         configured: _totpConfigured,
+        summary: _totpSummary,
       ),
     ],
     VaultEntryKind.card => [_cardSection()],
@@ -264,7 +270,6 @@ class _EditFormLayoutState extends ConsumerState<EditFormLayout> {
     VaultEntryKind.login => [
       LoginFields(
         usernameController: widget.controller.username,
-        onSuggestion: _suggestUsername,
         passwordController: widget.controller.password,
         strength: _strength,
         obscure: _obscurePassword,
@@ -274,7 +279,9 @@ class _EditFormLayoutState extends ConsumerState<EditFormLayout> {
         websiteController: widget.controller.website,
         onScan: _scanQr,
         onManual: _enterTotpManually,
+        onRemove: _removeTotp,
         totpConfigured: _totpConfigured,
+        totpSummary: _totpSummary,
       ),
       const SizedBox(height: KeyelSpacing.md),
       _organizationSection(),
@@ -310,10 +317,8 @@ class _EditFormLayoutState extends ConsumerState<EditFormLayout> {
     ],
   };
 
-  Widget _usernameSection() => UsernameSection(
-    controller: widget.controller.username,
-    onSuggestion: _suggestUsername,
-  );
+  Widget _usernameSection() =>
+      UsernameSection(controller: widget.controller.username);
 
   Widget _passwordSection() => PasswordSection(
     controller: widget.controller.password,
@@ -331,6 +336,8 @@ class _EditFormLayoutState extends ConsumerState<EditFormLayout> {
     numberController: widget.controller.cardNumber,
     expiryController: widget.controller.cardExpiry,
     cardholderController: widget.controller.cardholder,
+    cvvController: widget.controller.cardCvv,
+    onScan: CardScanService.isSupported ? () => unawaited(_scanCard()) : null,
   );
 
   Widget _notesSection() => NotesSection(
@@ -355,10 +362,6 @@ class _EditFormLayoutState extends ConsumerState<EditFormLayout> {
   Widget _customFieldsSection() =>
       CustomFieldsSection(controller: widget.controller);
 
-  void _suggestUsername() {
-    setState(() => widget.controller.username.text = 'alex.dev@hey.com');
-  }
-
   void _toggleObscure() {
     setState(() => _obscurePassword = !_obscurePassword);
   }
@@ -366,16 +369,86 @@ class _EditFormLayoutState extends ConsumerState<EditFormLayout> {
   bool get _totpConfigured =>
       widget.controller.totpSecret.text.trim().isNotEmpty;
 
-  void _scanQr() => showKeyelSnack(
-    context,
-    l10nOf(context).entryQrScanUnavailable,
-    icon: Icons.qr_code_scanner_rounded,
-  );
+  String get _totpSummary {
+    final alg = switch (widget.controller.totpAlgorithm) {
+      TotpAlgorithmDto.sha1 => 'SHA-1',
+      TotpAlgorithmDto.sha256 => 'SHA-256',
+      TotpAlgorithmDto.sha512 => 'SHA-512',
+    };
+    return '$alg · ${widget.controller.totpDigits} · ${widget.controller.totpPeriod}s';
+  }
+
+  Future<void> _scanQr() async {
+    final l10n = l10nOf(context);
+    if (!QrScannerScreen.isSupported) {
+      showKeyelSnack(
+        context,
+        l10n.entryQrScanUnavailable,
+        icon: Icons.qr_code_scanner_rounded,
+      );
+      return;
+    }
+
+    final result = await QrScannerScreen.show(context);
+    if (result == null || !mounted) return;
+
+    switch (result) {
+      case QrManualEntryRequested():
+        await _enterTotpManually();
+      case QrCodeScanned(:final value):
+        try {
+          final config = await totp_api.parseOtpauth(uri: value);
+          if (!mounted) return;
+          setState(() => widget.controller.setTotpConfig(config));
+          showKeyelSnack(
+            context,
+            l10n.entryTotpReady,
+            icon: Icons.verified_user_rounded,
+          );
+        } on Object {
+          if (!mounted) return;
+          showKeyelSnack(
+            context,
+            l10n.entryQrScanInvalid,
+            icon: Icons.error_outline_rounded,
+          );
+        }
+    }
+  }
+
+  void _removeTotp() {
+    setState(() => widget.controller.totpSecret.clear());
+    showKeyelSnack(
+      context,
+      l10nOf(context).entryTotpRemoved,
+      icon: Icons.remove_circle_outline_rounded,
+    );
+  }
+
+  Future<void> _scanCard() async {
+    final scanned = await requestCardScan(context);
+    if (scanned == null || !mounted) return;
+    final fields = scanned.fields;
+    setState(() {
+      if (fields.number != null) {
+        widget.controller.cardNumber.text = fields.number!;
+      }
+      if (fields.expiry != null) {
+        widget.controller.cardExpiry.text = fields.expiry!;
+      }
+      if (fields.cardholder != null) {
+        widget.controller.cardholder.text = fields.cardholder!;
+      }
+    });
+  }
 
   Future<void> _enterTotpManually() async {
     final config = await TotpSetupDialog.show(
       context,
       initialValue: widget.controller.totpSecret.text,
+      initialAlgorithm: widget.controller.totpAlgorithm,
+      initialDigits: widget.controller.totpDigits,
+      initialPeriod: widget.controller.totpPeriod,
     );
     if (config == null || !mounted) return;
     setState(() => widget.controller.setTotpConfig(config));

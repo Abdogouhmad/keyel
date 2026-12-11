@@ -8,6 +8,9 @@
 	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<!-- QR scanning for two-factor setup (mobile_scanner). -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
 	<!-- Outgoing connections for the OTA update check/download. -->
 	<key>com.apple.security.network.client</key>
 	<true/>

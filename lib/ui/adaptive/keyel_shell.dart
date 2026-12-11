@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:keyel/core/focus/keyel_search_focus.dart';
 import 'package:keyel/core/router/keyel_routes.dart';
 import 'package:keyel/data/vault_revision_provider.dart';
+import 'package:keyel/features/entry/new_entry_flow.dart';
 import 'package:keyel/features/quick_actions/quick_actions_sheet.dart';
 import 'package:keyel/ui/keyel.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
@@ -106,7 +107,7 @@ class KeyelShell extends ConsumerWidget {
       // Bump the revision after the editor pops so the list reloads even when
       // the shortcut was used from another tab (the palette does the same).
       onNewEntry: () async {
-        await context.push(KeyelRoutes.newEntry);
+        await openNewEntryFlow(context);
         bumpVaultRevision(ref);
       },
       onQuickActions: () => showQuickActions(context),

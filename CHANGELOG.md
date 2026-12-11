@@ -5,6 +5,46 @@ All notable changes to Keyel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-11
+
+Feature release focused on faster entry creation and a calmer, more searchable
+settings experience. **No vault schema change.** Offline/fail-closed security,
+unlock and reveal-generation guards, EN/FR parity, RTL and 200% text-scale
+collapse remain green.
+
+### Added
+
+- Optional card scanning on Android. A payment card can be photographed or
+  picked from the gallery; the bundled ML Kit recogniser reads the number,
+  expiry and cardholder entirely on device, deletes the temporary photo and
+  pre-fills a new card entry. Devices without a camera can still install and
+  use Keyel normally.
+- A new-item chooser that asks for the kind up front — login, card or note —
+  and opens an editor already shaped for that content. Card scanning is offered
+  directly from the chooser and from the card editor.
+- Two-factor setup by QR code or manual entry with clipboard paste and
+  configurable algorithm, digits and period, tap-to-copy live codes, explicit
+  replace and remove actions, and error recovery on code load failure.
+- A distraction-free full-screen notes editor with a live character count.
+- Settings search with empty-state recovery plus category sections for vault,
+  security, appearance & language, autofill & passkeys, data & backup, devices,
+  and about & help.
+
+### Fixed
+
+- Editing an existing secure note now loads its saved body instead of opening
+  empty, and clearing notes, passwords, card numbers or CVV on an existing entry
+  persists the removal.
+
+### Changed
+
+- Redesigned the two-factor, notes and card sections (including CVV entry) with
+  clearer headers, states and primary actions.
+- Removed the temporary bridge diagnostics row and the old debug screen now
+  that the 0.4.0 bridge migration is long finished.
+- Removed the stale username-suggestion chip and the password-history
+  placeholder so the editor only offers working actions.
+
 ## [2.0.0] - 2026-11-28
 
 Major release focused on reliable sync merging and dependable same-Wi-Fi device

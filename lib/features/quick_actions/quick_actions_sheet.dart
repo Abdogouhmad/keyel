@@ -11,6 +11,7 @@ import 'package:keyel/core/router/keyel_routes.dart';
 import 'package:keyel/data/app_preferences.dart';
 import 'package:keyel/data/vault_revision_provider.dart';
 import 'package:keyel/data/vault_session_provider.dart';
+import 'package:keyel/features/entry/new_entry_flow.dart';
 import 'package:keyel/features/entry/vault_entry.dart';
 import 'package:keyel/features/quick_actions/quick_action_ranking.dart';
 import 'package:keyel/ui/keyel.dart';
@@ -195,7 +196,12 @@ class _QuickActionsSheetState extends ConsumerState<QuickActionsSheet> {
         label: l10n.vaultNewItem,
         icon: Icons.add_rounded,
         run: (router, ref) async {
-          await router.push(KeyelRoutes.newEntry);
+          final context = router.routerDelegate.navigatorKey.currentContext;
+          if (context == null) {
+            await router.push(KeyelRoutes.newEntry);
+          } else {
+            await openNewEntryFlow(context);
+          }
           bumpVaultRevision(ref);
         },
       ),

@@ -17,12 +17,15 @@ import 'package:keyel/data/biometric_settings.dart';
 import 'package:keyel/data/file_transfer_service.dart';
 import 'package:keyel/data/security_settings_provider.dart';
 import 'package:keyel/data/vault_session_provider.dart';
+import 'package:keyel/features/settings/widgets/language_selector.dart';
 import 'package:keyel/features/settings/widgets/settings_dialogs.dart';
 import 'package:keyel/features/settings/widgets/settings_help_sheet.dart';
 import 'package:keyel/features/settings/widgets/settings_sections.dart';
 import 'package:keyel/features/settings/widgets/settings_widgets.dart';
+import 'package:keyel/l10n/generated/app_localizations.dart';
 import 'package:keyel/ui/keyel.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
+import 'package:keyel/ui/l10n/locale_provider.dart';
 
 /// Settings screen — security, appearance and vault preferences.
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -38,6 +41,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _biometricEnabled = false;
   bool? _autofillEnabled;
   bool? _passkeyProviderSupported;
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
 
   @override
   void initState() {
@@ -45,6 +50,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _biometricEnabled = AppPreferences.instance.biometricEnabled;
     unawaited(_checkAutofillStatus());
     unawaited(_checkPasskeySupport());
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _checkAutofillStatus() async {
@@ -217,10 +228,69 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  bool _hasSearchMatches(AppLocalizations l10n, VaultStatus status) {
+    final q = _query.toLowerCase();
+    if (q.isEmpty) return true;
+    final unlocked = status == VaultStatus.unlocked;
+    final terms = <String>[
+      l10n.settingsCategoryVault,
+      l10n.prefLocalEncryptedVault,
+      l10n.prefSecurityAccessSection,
+      if (unlocked) ...[
+        l10n.prefLockVaultNow,
+        l10n.prefLockVaultSubtitle,
+        l10n.prefChangeMasterPasswordRow,
+        l10n.prefChangeMasterSubtitle,
+      ],
+      l10n.autoLockTitle,
+      l10n.prefAutoLockSubtitle,
+      l10n.prefBiometricUnlockTitle,
+      l10n.prefBiometricUnlockSubtitle,
+      l10n.clipboardTitle,
+      l10n.prefClipboardSubtitle,
+      l10n.screenshotTitle,
+      l10n.prefScreenshotSubtitle,
+      l10n.settingsCategoryPersonalization,
+      l10n.prefAppearanceColorsTitle,
+      l10n.settingsLanguageTitle,
+      l10n.settingsLanguageSubtitle,
+      l10n.prefAutofillPasskeysSection,
+      l10n.prefAutofillServiceTitle,
+      l10n.prefPasskeyProviderTitle,
+      l10n.prefAskToSaveTitle,
+      l10n.prefAskToSaveSubtitle,
+      l10n.prefMatchModeTitle,
+      l10n.autofillVerifiedTitle,
+      l10n.autofillVerifiedSubtitle,
+      l10n.autofillNeverTitle,
+      l10n.autofillNeverSubtitle,
+      l10n.settingsCategoryData,
+      l10n.prefCrossDeviceSyncTitle,
+      l10n.prefCrossDeviceSyncSubtitle,
+      l10n.foldersTitle,
+      l10n.prefFoldersSubtitle,
+      l10n.prefBackupImportTitle,
+      l10n.prefBackupImportSubtitle,
+      l10n.trashTitle,
+      l10n.prefTrashSubtitle,
+      l10n.prefFactoryResetVaultTitle,
+      l10n.prefFactoryResetVaultSubtitle,
+      l10n.settingsCategoryDevices,
+      l10n.wearTitle,
+      l10n.wearInfo,
+      l10n.settingsCategoryAbout,
+      l10n.prefSoftwareUpdateRowTitle,
+      l10n.reportProblem,
+      l10n.prefReportProblemSubtitle,
+      l10n.prefOpenSourceLicensesTitle,
+      l10n.prefOpenSourceLicensesSubtitle,
+    ];
+    return terms.any((term) => term.toLowerCase().contains(q));
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final l10n = l10nOf(context);
     // Both settings cards below only render the lifecycle, so ignore session
     // `busy`/`error` churn that would otherwise rebuild the whole list.
@@ -235,9 +305,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       otaProvider.select((state) => state.availableRelease?.version),
     );
     final appearance = ref.watch(appearanceProvider);
+    final locale = ref.watch(localeProvider);
     final screenshotProtection = ref.watch(screenshotProtectionProvider);
     final securitySettings = ref.watch(securitySettingsProvider);
     final autofill = ref.watch(autofillSettingsProvider);
+    final hasMatches = _hasSearchMatches(l10n, sessionStatus);
+    final showVaultHeader =
+        _query.isEmpty ||
+        l10n.settingsCategoryVault.toLowerCase().contains(
+          _query.toLowerCase(),
+        ) ||
+        l10n.prefLocalEncryptedVault.toLowerCase().contains(
+          _query.toLowerCase(),
+        );
     // The security dashboard links here with ?from=security. Show a real back
     // arrow for that entry so the user can return to where they came from.
     final returnToSecurity =
@@ -263,126 +343,154 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onPressed: () => showSettingsHelpSheet(context),
               ),
             ),
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                context.pageMargin,
+                0,
+                context.pageMargin,
+                KeyelSpacing.md,
+              ),
+              child: KeyelContent(
+                maxWidth: context.supportsTwoColumns
+                    ? KeyelContentWidth.page
+                    : KeyelContentWidth.reading,
+                child: KeyelSearchField(
+                  controller: _searchController,
+                  hintText: l10n.settingsSearchHint,
+                  onChanged: (value) => setState(() => _query = value.trim()),
+                  trailing: _query.isEmpty
+                      ? null
+                      : KeyelIconHull(
+                          icon: Icons.close_rounded,
+                          tooltip: l10n.settingsClearSearch,
+                          size: 38,
+                          iconSize: 18,
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
+                ),
+              ),
+            ),
             Expanded(
               child: KeyelContent(
                 maxWidth: context.supportsTwoColumns
                     ? KeyelContentWidth.page
                     : KeyelContentWidth.reading,
-                child: KeyelResponsiveColumns(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    context.pageMargin,
-                    0,
-                    context.pageMargin,
-                    KeyelSpacing.lg,
-                  ),
-                  leading: [
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        KeyelSpacing.lg,
-                        KeyelSpacing.xs,
-                        KeyelSpacing.lg,
-                        KeyelSpacing.md,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.prefYourVault,
-                            style: textTheme.headlineLarge?.copyWith(
-                              color: scheme.onSurface,
-                              fontSize: 28,
-                              height: 36 / 28,
-                              letterSpacing: -0.6,
-                              fontWeight: FontWeight.w800,
-                            ),
+                child: !hasMatches
+                    ? Center(
+                        child: KeyelStateMessage(
+                          kind: KeyelStateMessageKind.empty,
+                          icon: Icons.search_off_rounded,
+                          message: l10n.settingsNoResults,
+                          actionLabel: l10n.settingsClearSearch,
+                          onAction: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
+                      )
+                    : SettingsSearchScope(
+                        query: _query,
+                        child: KeyelResponsiveColumns(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            context.pageMargin,
+                            0,
+                            context.pageMargin,
+                            KeyelSpacing.lg,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.prefSecuritySubtitle,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                          leading: [
+                            if (showVaultHeader) ...[
+                              KeyelSectionLabel(
+                                label: l10n.settingsCategoryVault,
+                                icon: Icons.lock_rounded,
+                              ),
+                              const SizedBox(height: KeyelSpacing.sm),
+                              VaultProfileCard(
+                                status: sessionStatus,
+                                vaultPath: repo.vaultPath,
+                              ),
+                              const SizedBox(height: KeyelSpacing.lg),
+                            ],
+                            SettingsSecuritySection(
+                              status: sessionStatus,
+                              biometricBusy: _biometricBusy,
+                              biometricEnabled: _biometricEnabled,
+                              autoLockDelay: securitySettings.autoLockDelay,
+                              clipboardSeconds:
+                                  securitySettings.clipboardClearSeconds,
+                              screenshotProtection: screenshotProtection,
+                              onLockNow: () {
+                                ref.read(vaultSessionProvider.notifier).lock();
+                                showKeyelSnack(
+                                  context,
+                                  l10n.prefVaultLockedSnack,
+                                  icon: Icons.lock_rounded,
+                                );
+                              },
+                              onChangeMaster: () => unawaited(
+                                showChangeMasterDialog(context, ref),
+                              ),
+                              onAutoLock: () async {
+                                await showAutoLockDialog(context, ref);
+                                if (mounted) setState(() {});
+                              },
+                              onToggleBiometric: (value) =>
+                                  unawaited(_toggleBiometric(enable: value)),
+                              onClipboard: () async {
+                                await showClipboardDialog(context, ref);
+                                if (mounted) setState(() {});
+                              },
+                              onScreenshotProtectionChanged: (value) =>
+                                  unawaited(_setScreenshotProtection(value)),
                             ),
-                          ),
-                        ],
+                            SettingsAppearanceSection(
+                              appearance: appearance,
+                              languageLabel: currentLanguageLabel(l10n, locale),
+                              onLanguageTap: () => unawaited(
+                                showLanguagePickerDialog(context, ref),
+                              ),
+                            ),
+                            SettingsAutofillSection(
+                              autofillEnabled: _autofillEnabled,
+                              passkeyProviderSupported:
+                                  _passkeyProviderSupported,
+                              askToSave: autofill.askToSave,
+                              matchMode: autofill.matchMode,
+                              onOpenSettings: () =>
+                                  unawaited(_openAutofillSettings()),
+                              onOpenCredentialProviderSettings: () =>
+                                  unawaited(_openCredentialProviderSettings()),
+                              verifiedOnly: autofill.verifiedOnly,
+                              onVerifiedOnlyChanged: (value) => ref
+                                  .read(autofillSettingsProvider.notifier)
+                                  .setVerifiedOnly(value: value),
+                              neverForSitesCount: autofill.neverForSites.length,
+                              onManageNeverSites: _manageNeverSites,
+                              onAskToSaveChanged: (value) => ref
+                                  .read(autofillSettingsProvider.notifier)
+                                  .setAskToSave(value: value),
+                              onToggleMatchMode: () => ref
+                                  .read(autofillSettingsProvider.notifier)
+                                  .toggleMatchMode(),
+                            ),
+                          ],
+                          trailing: [
+                            SettingsDataSection(
+                              onFactoryReset: () => unawaited(_factoryReset()),
+                            ),
+                            const SettingsWatchSection(),
+                            SettingsAboutSection(
+                              hasUpdate: hasUpdate,
+                              updateVersion: updateVersion,
+                              onReportProblem: () =>
+                                  unawaited(_reportProblem()),
+                            ),
+                            const SizedBox(height: KeyelSpacing.xxl),
+                          ],
+                        ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: KeyelSpacing.md,
-                      ),
-                      child: VaultProfileCard(
-                        status: sessionStatus,
-                        vaultPath: repo.vaultPath,
-                      ),
-                    ),
-                    const SizedBox(height: KeyelSpacing.lg),
-                    SettingsAppearanceSection(appearance: appearance),
-                    const SizedBox(height: KeyelSpacing.lg),
-                    SettingsSecuritySection(
-                      status: sessionStatus,
-                      biometricBusy: _biometricBusy,
-                      biometricEnabled: _biometricEnabled,
-                      autoLockDelay: securitySettings.autoLockDelay,
-                      clipboardSeconds: securitySettings.clipboardClearSeconds,
-                      screenshotProtection: screenshotProtection,
-                      onLockNow: () {
-                        ref.read(vaultSessionProvider.notifier).lock();
-                        showKeyelSnack(
-                          context,
-                          l10n.prefVaultLockedSnack,
-                          icon: Icons.lock_rounded,
-                        );
-                      },
-                      onChangeMaster: () =>
-                          unawaited(showChangeMasterDialog(context, ref)),
-                      onAutoLock: () async {
-                        await showAutoLockDialog(context, ref);
-                        if (mounted) setState(() {});
-                      },
-                      onToggleBiometric: (value) =>
-                          unawaited(_toggleBiometric(enable: value)),
-                      onClipboard: () async {
-                        await showClipboardDialog(context, ref);
-                        if (mounted) setState(() {});
-                      },
-                      onScreenshotProtectionChanged: (value) =>
-                          unawaited(_setScreenshotProtection(value)),
-                    ),
-                  ],
-                  trailing: [
-                    SettingsAutofillSection(
-                      autofillEnabled: _autofillEnabled,
-                      passkeyProviderSupported: _passkeyProviderSupported,
-                      askToSave: autofill.askToSave,
-                      matchMode: autofill.matchMode,
-                      onOpenSettings: () => unawaited(_openAutofillSettings()),
-                      onOpenCredentialProviderSettings: () =>
-                          unawaited(_openCredentialProviderSettings()),
-                      verifiedOnly: autofill.verifiedOnly,
-                      onVerifiedOnlyChanged: (value) => ref
-                          .read(autofillSettingsProvider.notifier)
-                          .setVerifiedOnly(value: value),
-                      neverForSitesCount: autofill.neverForSites.length,
-                      onManageNeverSites: _manageNeverSites,
-                      onAskToSaveChanged: (value) => ref
-                          .read(autofillSettingsProvider.notifier)
-                          .setAskToSave(value: value),
-                      onToggleMatchMode: () => ref
-                          .read(autofillSettingsProvider.notifier)
-                          .toggleMatchMode(),
-                    ),
-                    const SizedBox(height: KeyelSpacing.lg),
-                    const SettingsWatchSection(),
-                    const SizedBox(height: KeyelSpacing.lg),
-                    SettingsStorageSection(
-                      hasUpdate: hasUpdate,
-                      updateVersion: updateVersion,
-                      onFactoryReset: () => unawaited(_factoryReset()),
-                      onReportProblem: () => unawaited(_reportProblem()),
-                    ),
-                    const SizedBox(height: KeyelSpacing.xxl),
-                  ],
-                ),
               ),
             ),
           ],

@@ -42,9 +42,6 @@ abstract final class KeyelRoutes {
   /// Vault unlock.
   static const unlock = '/unlock';
 
-  /// Temporary 0.4.0 bridge/session debug screen.
-  static const debug = '/debug';
-
   /// Entry detail and editor root (legacy pushed routes).
   static const entryRoot = '/entry';
 

@@ -460,8 +460,8 @@ void main() {
         return http.Response(
           jsonEncode([
             {
-              'tag_name': 'v1.2.0',
-              'name': 'Keyel 1.2.0',
+              'tag_name': 'v99.0.0',
+              'name': 'Keyel 99.0.0',
               'body': 'SHA256: ${List.filled(64, '3').join()}\nNotes',
               'prerelease': false,
               'published_at': '2026-11-16T00:00:00Z',
@@ -492,7 +492,7 @@ void main() {
       expect(container.read(otaProvider).step, equals(OtaStep.available));
       expect(
         container.read(otaProvider).availableRelease?.version,
-        equals('1.2.0'),
+        equals('99.0.0'),
       );
       expect(container.read(otaProvider).lastChecked, isNotNull);
 
@@ -511,8 +511,8 @@ void main() {
           client: MockClient((request) async {
             return http.Response(
               jsonEncode({
-                'latestVersionName': '2.0.0',
-                'apkUrl': 'https://example.com/keyel-v2.0.0-universal.apk',
+                'latestVersionName': '99.0.0',
+                'apkUrl': 'https://example.com/keyel-v99.0.0-universal.apk',
                 'size': 1234,
                 'sha256': sha,
                 'releaseNotes': 'Next',
@@ -535,14 +535,17 @@ void main() {
         await notifier.checkForUpdates(userInitiated: false);
 
         expect(container.read(otaProvider).step, equals(OtaStep.available));
-        expect(notifications.postedVersions, equals(['2.0.0']));
-        expect(AppPreferences.instance.otaLastNotifiedVersion, equals('2.0.0'));
+        expect(notifications.postedVersions, equals(['99.0.0']));
+        expect(
+          AppPreferences.instance.otaLastNotifiedVersion,
+          equals('99.0.0'),
+        );
         expect(AppPreferences.instance.otaLastCheckedMs, isNotNull);
 
         await notifier.checkForUpdates(userInitiated: false);
         expect(
           notifications.postedVersions,
-          equals(['2.0.0']),
+          equals(['99.0.0']),
           reason: 'the same version must not notify twice',
         );
       },
@@ -573,8 +576,8 @@ void main() {
           client: MockClient((request) async {
             return http.Response(
               jsonEncode({
-                'latestVersionName': '3.0.0',
-                'apkUrl': 'https://example.com/keyel-v3.0.0-universal.apk',
+                'latestVersionName': '99.0.0',
+                'apkUrl': 'https://example.com/keyel-v99.0.0-universal.apk',
                 'size': 1234,
                 'sha256': List.filled(64, 'd').join(),
                 'releaseNotes': 'Next',
@@ -601,7 +604,7 @@ void main() {
         expect(AppPreferences.instance.otaChannel, equals('beta'));
         expect(AppPreferences.instance.otaAutoCheck, isTrue);
         expect(notifications.permissionRequests, equals(1));
-        expect(AppPreferences.instance.otaDismissedVersion, equals('3.0.0'));
+        expect(AppPreferences.instance.otaDismissedVersion, equals('99.0.0'));
 
         container.dispose();
         final restored = ProviderContainer(
@@ -615,7 +618,7 @@ void main() {
         final state = restored.read(otaProvider);
         expect(state.channel, equals(OtaChannel.beta));
         expect(state.autoCheck, isTrue);
-        expect(state.dismissedVersion, equals('3.0.0'));
+        expect(state.dismissedVersion, equals('99.0.0'));
       },
     );
   });
