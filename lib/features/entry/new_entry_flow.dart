@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:keyel/core/router/keyel_routes.dart';
 import 'package:keyel/features/entry/scan/card_scan_flow.dart';
@@ -20,5 +21,7 @@ Future<void> openNewEntryFlow(BuildContext context) async {
       await context.push('${KeyelRoutes.newEntry}?kind=${choice.name}');
     case NewEntryChoice.scanCard:
       await startCardScanAndEdit(context);
+    case NewEntryChoice.scanCardFromGallery:
+      await startCardScanAndEdit(context, source: ImageSource.gallery);
   }
 }

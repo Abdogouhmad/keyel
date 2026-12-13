@@ -42,6 +42,7 @@ class _EntryEditScreenState extends ConsumerState<EntryEditScreen> {
   String? _folderId;
   _EditSnapshot? _baseline;
   bool _saved = false;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -120,8 +121,21 @@ class _EntryEditScreenState extends ConsumerState<EntryEditScreen> {
     });
   }
 
-  Future<void> _save() =>
-      _controller.save(kind: _kind, favorite: _favorite, folderId: _folderId);
+  Future<void> _save() async {
+    // Persisting is not instant; ignore repeat taps so a new entry cannot be
+    // created twice while the first write is still in flight.
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await _controller.save(
+        kind: _kind,
+        favorite: _favorite,
+        folderId: _folderId,
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   _EditSnapshot _capture() => _EditSnapshot(
     _controller,
@@ -183,12 +197,18 @@ class _EntryEditScreenState extends ConsumerState<EntryEditScreen> {
                     ? l10n.entryNewTitle(editKindLabel(_kind))
                     : l10n.entryEditTitle(editKindLabel(_kind)),
                 onClose: () => Navigator.of(context).maybePop(),
-                onSave: _save,
               ),
               Expanded(
                 child: EditFormLayout(
                   controller: _controller,
                   kind: _kind,
+                  // The type was already chosen in the add-item sheet, so a
+                  // second selector in the editor would just be another layer.
+                  showKindSelector: widget.entryId != null,
+                  // A blank new entry starts on the title; a scanned card
+                  // prefills the card fields, so the keyboard stays closed.
+                  autofocusTitle:
+                      widget.entryId == null && widget.prefill == null,
                   onKindChanged: (kind) => setState(() => _kind = kind),
                   favorite: _favorite,
                   onFavoriteChanged: (value) =>
@@ -213,7 +233,7 @@ class _EntryEditScreenState extends ConsumerState<EntryEditScreen> {
             child: KeyelPillButton(
               label: l10n.entrySaveEntry,
               icon: Icons.check_rounded,
-              onPressed: _save,
+              onPressed: _saving ? null : _save,
             ),
           ),
         ),

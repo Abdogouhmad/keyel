@@ -44,6 +44,8 @@ class EditFormLayout extends ConsumerStatefulWidget {
     required this.onFavoriteChanged,
     required this.folderId,
     required this.onFolderChanged,
+    this.showKindSelector = true,
+    this.autofocusTitle = false,
     super.key,
   });
 
@@ -52,6 +54,15 @@ class EditFormLayout extends ConsumerStatefulWidget {
 
   /// Kind of entry being edited; drives the visible sections.
   final VaultEntryKind kind;
+
+  /// Whether the kind segmented control is shown above the fields.
+  ///
+  /// New entries already picked their kind in the add-item sheet, so the
+  /// editor hides the selector to avoid asking the same question twice.
+  final bool showKindSelector;
+
+  /// Focuses the title field as soon as the editor opens.
+  final bool autofocusTitle;
 
   /// Called when the entry kind selector changes.
   final ValueChanged<VaultEntryKind> onKindChanged;
@@ -144,41 +155,44 @@ class _EditFormLayoutState extends ConsumerState<EditFormLayout> {
           KeyelSpacing.lg,
         ),
         children: [
-          KeyelSegmentedControl<VaultEntryKind>(
-            selected: widget.kind,
-            onChanged: widget.kind == VaultEntryKind.passkey
-                ? (_) {}
-                : widget.onKindChanged,
-            options: widget.kind == VaultEntryKind.passkey
-                ? [
-                    KeyelSegmentOption(
-                      value: VaultEntryKind.passkey,
-                      label: l10n.entryKindPasskey,
-                      icon: Icons.vpn_key_rounded,
-                    ),
-                  ]
-                : [
-                    KeyelSegmentOption(
-                      value: VaultEntryKind.login,
-                      label: l10n.entryKindLogin,
-                      icon: Icons.key_rounded,
-                    ),
-                    KeyelSegmentOption(
-                      value: VaultEntryKind.card,
-                      label: l10n.entryKindCard,
-                      icon: Icons.credit_card_rounded,
-                    ),
-                    KeyelSegmentOption(
-                      value: VaultEntryKind.note,
-                      label: l10n.entryKindNote,
-                      icon: Icons.description_rounded,
-                    ),
-                  ],
-          ),
-          const SizedBox(height: KeyelSpacing.lg),
+          if (widget.showKindSelector) ...[
+            KeyelSegmentedControl<VaultEntryKind>(
+              selected: widget.kind,
+              onChanged: widget.kind == VaultEntryKind.passkey
+                  ? (_) {}
+                  : widget.onKindChanged,
+              options: widget.kind == VaultEntryKind.passkey
+                  ? [
+                      KeyelSegmentOption(
+                        value: VaultEntryKind.passkey,
+                        label: l10n.entryKindPasskey,
+                        icon: Icons.vpn_key_rounded,
+                      ),
+                    ]
+                  : [
+                      KeyelSegmentOption(
+                        value: VaultEntryKind.login,
+                        label: l10n.entryKindLogin,
+                        icon: Icons.key_rounded,
+                      ),
+                      KeyelSegmentOption(
+                        value: VaultEntryKind.card,
+                        label: l10n.entryKindCard,
+                        icon: Icons.credit_card_rounded,
+                      ),
+                      KeyelSegmentOption(
+                        value: VaultEntryKind.note,
+                        label: l10n.entryKindNote,
+                        icon: Icons.description_rounded,
+                      ),
+                    ],
+            ),
+            const SizedBox(height: KeyelSpacing.lg),
+          ],
           IdentityCard(
             icon: resolveEntryIcon(widget.controller.iconKey, widget.kind),
             titleController: widget.controller.title,
+            autofocusTitle: widget.autofocusTitle,
             onIconTap: () async {
               final selected = await IconPickerSheet.show(
                 context,

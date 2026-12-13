@@ -10,6 +10,7 @@ class IdentityCard extends StatelessWidget {
     required this.icon,
     required this.titleController,
     required this.onIconTap,
+    this.autofocusTitle = false,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class IdentityCard extends StatelessWidget {
 
   /// Called when the avatar change button is tapped.
   final VoidCallback onIconTap;
+
+  /// Focuses the title when the editor opens for a brand-new entry.
+  final bool autofocusTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +81,7 @@ class IdentityCard extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: titleController,
+              autofocus: autofocusTitle,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: l10n.entryTitleFieldLabel,

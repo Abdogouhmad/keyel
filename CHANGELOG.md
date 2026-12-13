@@ -5,6 +5,38 @@ All notable changes to Keyel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-13
+
+Maintenance release focused on reliable card scanning and a leaner entry
+creation flow. **No vault schema change.** The existing offline/fail-closed
+security behaviour, unlock and reveal-generation guards, EN/FR parity and RTL
+and 200% text-scale layouts are unchanged.
+
+### Fixed
+
+- Card scanning now extracts details when on-device OCR misreads a digit,
+  splits the number across lines, spaces digits one at a time or swaps
+  `0`/`O` and `1`/`l`. A number that fails the Luhn check is still offered as a
+  best-effort prefill for the user to review instead of discarding the whole
+  photo. Cardholder names are picked from the line above the number and are no
+  longer mistaken for an expiry date.
+- The recogniser passes each recognised line separately to the Dart parser, and
+  the camera capture is kept at full resolution so printed digits stay legible.
+
+### Changed
+
+- Adding an item asks for the kind only once: the editor no longer repeats the
+  kind selector for a newly created login, card or note.
+- Scanning a card from the add-item sheet now starts the camera (or the gallery
+  via the photo button) immediately, instead of opening a second source sheet.
+- The entry editor has a single save action in the sticky bottom bar; the
+  duplicate save button in the top bar is gone. Save ignores repeat taps while
+  a write is in flight, so a new entry cannot be created twice.
+- A blank new entry focuses the title field so typing starts immediately; a
+  scanned card keeps the keyboard closed on its prefilled fields.
+- Add-item tiles have one tap surface and one label instead of nested gesture
+  detectors, keeping the sheet light on touch and for screen readers.
+
 ## [3.0.0] - 2026-12-11
 
 Feature release focused on faster entry creation and a calmer, more searchable
