@@ -45,6 +45,14 @@ void main() {
     await pumpEditor(tester);
     expect(find.text('New Login'), findsOneWidget);
 
+    // The kind was chosen in the add-item sheet, so the editor must not ask
+    // again, and the sticky bottom bar is the only save action.
+    expect(find.text('Login'), findsNothing);
+    expect(find.text('Card'), findsNothing);
+    expect(find.text('Note'), findsNothing);
+    expect(find.text('Save entry'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
+
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
 

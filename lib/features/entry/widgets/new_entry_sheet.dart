@@ -15,8 +15,11 @@ enum NewEntryChoice {
   /// Create a secure note.
   note,
 
-  /// Open the card-scanning flow.
+  /// Scan a card with the camera and open a prefilled card editor.
   scanCard,
+
+  /// Pick a card photo from the gallery and open a prefilled card editor.
+  scanCardFromGallery,
 }
 
 /// Shows the modern new-item chooser and resolves with the picked action.
@@ -136,7 +139,11 @@ class NewEntrySheet extends StatelessWidget {
             if (scanAvailable) ...[
               const SizedBox(height: KeyelSpacing.md),
               _ScanCardOption(
-                onTap: () => Navigator.of(context).pop(NewEntryChoice.scanCard),
+                onScan: () =>
+                    Navigator.of(context).pop(NewEntryChoice.scanCard),
+                onPickPhoto: () =>
+                    Navigator.of(context)
+                        .pop(NewEntryChoice.scanCardFromGallery),
               ),
             ],
           ],
@@ -168,73 +175,67 @@ class _NewItemTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Semantics(
-      button: true,
-      label: title,
-      child: PressableScale(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(KeyelRadii.card),
-        child: Material(
-          color: scheme.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyelRadii.card),
-            side: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: 0.45),
-            ),
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: title,
+      borderRadius: BorderRadius.circular(KeyelRadii.card),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(KeyelRadii.card),
+          side: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.45),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: KeyelSpacing.md,
-                vertical: KeyelSpacing.sm + 6,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: KeyelSpacing.md,
+            vertical: KeyelSpacing.sm + 6,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: badgeBackground,
+                  borderRadius: BorderRadius.circular(KeyelRadii.field),
+                ),
+                child: Icon(icon, size: 22, color: badgeForeground),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: badgeBackground,
-                      borderRadius: BorderRadius.circular(KeyelRadii.field),
+              const SizedBox(width: KeyelSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: scheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    child: Icon(icon, size: 22, color: badgeForeground),
-                  ),
-                  const SizedBox(width: KeyelSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: scheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: KeyelSpacing.sm),
-                  Icon(
-                    context.forwardChevron,
-                    size: 18,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(width: KeyelSpacing.sm),
+              Icon(
+                context.forwardChevron,
+                size: 18,
+                color: scheme.onSurfaceVariant,
+              ),
+            ],
           ),
         ),
       ),
@@ -243,9 +244,10 @@ class _NewItemTile extends StatelessWidget {
 }
 
 class _ScanCardOption extends StatelessWidget {
-  const new({required this.onTap});
+  const new({required this.onScan, required this.onPickPhoto});
 
-  final VoidCallback onTap;
+  final VoidCallback onScan;
+  final VoidCallback onPickPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -253,68 +255,77 @@ class _ScanCardOption extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final l10n = l10nOf(context);
 
-    return Semantics(
-      button: true,
-      label: l10n.newItemScanCardTitle,
-      child: Material(
-        color: scheme.primaryContainer.withValues(alpha: 0.55),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyelRadii.card),
-          side: BorderSide(color: scheme.primary.withValues(alpha: 0.25)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: KeyelSpacing.md,
-              vertical: KeyelSpacing.sm + 4,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.document_scanner_rounded,
-                    color: scheme.onPrimary,
-                    size: 20,
-                  ),
+    return Material(
+      color: scheme.primaryContainer.withValues(alpha: 0.55),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(KeyelRadii.card),
+        side: BorderSide(color: scheme.primary.withValues(alpha: 0.25)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        children: [
+          Expanded(
+            child: PressableScale(
+              onTap: onScan,
+              semanticLabel: l10n.newItemScanCardTitle,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  KeyelSpacing.md,
+                  KeyelSpacing.sm + 4,
+                  KeyelSpacing.sm,
+                  KeyelSpacing.sm + 4,
                 ),
-                const SizedBox(width: KeyelSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.newItemScanCardTitle,
-                        style: textTheme.titleSmall?.copyWith(
-                          color: scheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        shape: BoxShape.circle,
                       ),
-                      Text(
-                        l10n.newItemScanCardSubtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                      child: Icon(
+                        Icons.document_scanner_rounded,
+                        color: scheme.onPrimary,
+                        size: 20,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: KeyelSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.newItemScanCardTitle,
+                            style: textTheme.titleSmall?.copyWith(
+                              color: scheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            l10n.newItemScanCardSubtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: KeyelSpacing.sm),
-                Icon(context.forwardChevron, size: 18, color: scheme.primary),
-              ],
+              ),
             ),
           ),
-        ),
+          IconButton(
+            onPressed: onPickPhoto,
+            tooltip: l10n.cardScanGallery,
+            icon: Icon(Icons.photo_library_rounded, color: scheme.primary),
+          ),
+          const SizedBox(width: KeyelSpacing.xs),
+        ],
       ),
     );
   }

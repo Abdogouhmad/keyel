@@ -292,7 +292,23 @@ class MainActivity : FlutterFragmentActivity() {
                         try {
                             val image = InputImage.fromFilePath(this, android.net.Uri.fromFile(file))
                             recognizer.process(image)
-                                .addOnSuccessListener { reply(null, null, it.text) }
+                                .addOnSuccessListener { text ->
+                                    // Preserve one line per recognised line so the
+                                    // Dart parser can tell the number, expiry and
+                                    // cardholder apart. `Text.text` loses that
+                                    // structure on some devices.
+                                    val lines = text.textBlocks.flatMap { block ->
+                                        block.lines.map { line -> line.text }
+                                    }
+                                    // Fall back to the flat text on devices that
+                                    // report no blocks for an otherwise valid read.
+                                    val payload = if (lines.isEmpty()) {
+                                        text.text
+                                    } else {
+                                        lines.joinToString("\n")
+                                    }
+                                    reply(null, null, payload)
+                                }
                                 .addOnFailureListener {
                                     reply("SCAN_FAILED", it.message)
                                 }

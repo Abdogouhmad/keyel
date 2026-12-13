@@ -10,11 +10,15 @@ import 'package:keyel/features/entry/scan/card_scan.dart';
 import 'package:keyel/ui/keyel.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
 
-/// Shows the photo-source sheet, scans the chosen image and reports the result.
+/// Shows the photo-source sheet when [source] is omitted, scans the chosen
+/// image and reports the result.
 ///
 /// Returns the recognised fields on success. Every other outcome is already
 /// surfaced to the user with a snack, so callers only have to handle a value.
-Future<CardScanSuccess?> requestCardScan(BuildContext context) async {
+Future<CardScanSuccess?> requestCardScan(
+  BuildContext context, {
+  ImageSource? source,
+}) async {
   final l10n = l10nOf(context);
   if (!CardScanService.isSupported) {
     showKeyelSnack(
@@ -25,10 +29,10 @@ Future<CardScanSuccess?> requestCardScan(BuildContext context) async {
     return null;
   }
 
-  final source = await showCardScanSourceSheet(context);
-  if (source == null || !context.mounted) return null;
+  final resolved = source ?? await showCardScanSourceSheet(context);
+  if (resolved == null || !context.mounted) return null;
 
-  final outcome = await _scanWithProgress(context, source);
+  final outcome = await _scanWithProgress(context, resolved);
   if (!context.mounted) return null;
 
   switch (outcome) {
@@ -65,8 +69,14 @@ Future<CardScanSuccess?> requestCardScan(BuildContext context) async {
 }
 
 /// Starts a card scan from the new-item flow and opens the prefilled editor.
-Future<void> startCardScanAndEdit(BuildContext context) async {
-  final scanned = await requestCardScan(context);
+///
+/// The add-item sheet already asked where the photo comes from, so this path
+/// scans immediately instead of stacking a second source sheet on top.
+Future<void> startCardScanAndEdit(
+  BuildContext context, {
+  ImageSource source = ImageSource.camera,
+}) async {
+  final scanned = await requestCardScan(context, source: source);
   if (scanned == null || !context.mounted) return;
 
   await context.push(
