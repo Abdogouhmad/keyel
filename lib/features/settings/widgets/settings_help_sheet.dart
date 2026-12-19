@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import 'package:keyel/ui/adaptive/keyboard_shortcuts_sheet.dart';
 import 'package:keyel/ui/keyel.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
 
@@ -85,6 +88,17 @@ class _HelpSheet extends StatelessWidget {
                       ),
                     ),
                   ),
+                  KeyelIconHull(
+                    icon: Icons.keyboard_rounded,
+                    tooltip: l10n.keyboardShortcutsTitle,
+                    size: 40,
+                    iconSize: 20,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      unawaited(showKeyboardShortcutsSheet(context));
+                    },
+                  ),
+                  const SizedBox(width: KeyelSpacing.xs),
                   KeyelIconHull(
                     icon: Icons.close_rounded,
                     tooltip: l10n.actionClose,

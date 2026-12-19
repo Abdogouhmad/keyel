@@ -199,7 +199,7 @@ class OtaNotifier extends Notifier<OtaState> {
     _cancelToken?.cancel();
   }
 
-  /// Launches Android PackageInstaller for the downloaded update.
+  /// Installs the downloaded update on platforms with in-app install support.
   Future<bool> installUpdate() async {
     final path = state.downloadedFilePath;
     if (path == null || !File(path).existsSync()) {
@@ -216,6 +216,14 @@ class OtaNotifier extends Notifier<OtaState> {
       state = state.copyWith(
         step: OtaStep.error,
         errorMessage: () => currentL10n.otaChecksumNotVerified,
+      );
+      return false;
+    }
+
+    if (!_service.platform.supportsInAppInstall) {
+      state = state.copyWith(
+        step: OtaStep.error,
+        errorMessage: () => currentL10n.otaPlatformNotSupported,
       );
       return false;
     }

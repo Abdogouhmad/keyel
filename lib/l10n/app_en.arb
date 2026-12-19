@@ -21,6 +21,16 @@
     "description": "User-facing copy: navSettings (en template)."
   },
   "actionBack": "Back",
+  "keyboardShortcutsTitle": "Keyboard shortcuts",
+  "@keyboardShortcutsTitle": {"description": "Title for the keyboard shortcuts cheatsheet."},
+  "keyboardShortcutsSubtitle": "Move faster around Keyel",
+  "@keyboardShortcutsSubtitle": {"description": "Subtitle for the keyboard shortcuts cheatsheet."},
+  "otaPlatformNotSupported": "In-app install is only supported on Android. Download the update from the releases page for this platform.",
+  "@otaPlatformNotSupported": {"description": "Shown when OTA install is not supported on the current platform."},
+  "otaOpenReleasePage": "Open release page",
+  "@otaOpenReleasePage": {"description": "Button that opens the release download page."},
+  "otaDesktopInstallHint": "Download the package for your OS and install it manually. Your vault stays local.",
+  "@otaDesktopInstallHint": {"description": "Hint shown on desktop OTA screens."},
   "@actionBack": {
     "description": "User-facing copy: actionBack (en template)."
   },

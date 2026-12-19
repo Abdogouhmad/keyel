@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:keyel/core/ota/ota_models.dart';
+import 'package:keyel/core/ota/ota_platform.dart';
 import 'package:keyel/data/file_transfer_service.dart';
 import 'package:keyel/ui/keyel.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Banner summarizing current OTA status.
 class OtaStatusBanner extends StatelessWidget {
@@ -240,16 +242,46 @@ class OtaPrimaryAction extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    const platform = OtaPlatform();
+    final release = state.availableRelease;
+
     if (state.isReadyToInstall) {
-      return SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          icon: const Icon(Icons.install_mobile_rounded),
-          label: Text(l10n.otaInstallNow),
-          onPressed: () async {
-            await onInstall();
-          },
-        ),
+      if (platform.supportsInAppInstall && (release?.isAndroidApk ?? false)) {
+        return SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            icon: const Icon(Icons.install_mobile_rounded),
+            label: Text(l10n.otaInstallNow),
+            onPressed: () async {
+              await onInstall();
+            },
+          ),
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton.icon(
+            icon: const Icon(Icons.folder_open_rounded),
+            label: Text(l10n.otaOpenReleasePage),
+            onPressed: () async {
+              final url = release?.downloadUrl;
+              if (url == null) return;
+              final uri = Uri.tryParse(url);
+              if (uri != null) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
+          ),
+          const SizedBox(height: KeyelSpacing.sm),
+          Text(
+            l10n.otaDesktopInstallHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       );
     }
 
@@ -475,6 +507,10 @@ class OtaLocalInstallButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = l10nOf(context);
+    const platform = OtaPlatform();
+    if (!platform.supportsInAppInstall) {
+      return const SizedBox.shrink();
+    }
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(

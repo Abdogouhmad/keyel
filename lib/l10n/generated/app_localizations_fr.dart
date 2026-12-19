@@ -28,6 +28,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionBack => 'Retour';
 
   @override
+  String get keyboardShortcutsTitle => 'Raccourcis clavier';
+
+  @override
+  String get keyboardShortcutsSubtitle => 'Naviguez plus vite dans Keyel';
+
+  @override
+  String get otaPlatformNotSupported =>
+      'L’installation intégrée est disponible uniquement sur Android. Téléchargez la mise à jour depuis la page des versions pour cette plateforme.';
+
+  @override
+  String get otaOpenReleasePage => 'Ouvrir la page des versions';
+
+  @override
+  String get otaDesktopInstallHint =>
+      'Téléchargez le paquet pour votre système et installez-le manuellement. Votre coffre reste local.';
+
+  @override
   String get actionClose => 'Fermer';
 
   @override

@@ -56,10 +56,10 @@ class AppButtonMetrics {
 
   /// The label's base font size. Flutter applies the text scaler to [Text].
   double fontSize(BuildContext _) => switch (size) {
-    ButtonSize.small => 13,
-    ButtonSize.medium => 15,
-    ButtonSize.large => 17,
-    ButtonSize.extended => 15,
+    ButtonSize.small => 14,
+    ButtonSize.medium => 16,
+    ButtonSize.large => 18,
+    ButtonSize.extended => 16,
   };
 
   /// The padding around the label.
@@ -67,37 +67,37 @@ class AppButtonMetrics {
     final scale = _scale(context);
     return switch (size) {
       ButtonSize.small => EdgeInsets.symmetric(
-        horizontal: 12 * scale,
-        vertical: 8 * scale,
+        horizontal: 16 * scale,
+        vertical: 12 * scale,
       ),
       ButtonSize.medium => EdgeInsets.symmetric(
-        horizontal: 20 * scale,
-        vertical: 12 * scale,
+        horizontal: 24 * scale,
+        vertical: 14 * scale,
       ),
       ButtonSize.large => EdgeInsets.symmetric(
-        horizontal: 28 * scale,
-        vertical: 16 * scale,
+        horizontal: 32 * scale,
+        vertical: 18 * scale,
       ),
       ButtonSize.extended => EdgeInsets.symmetric(
-        horizontal: 20 * scale,
-        vertical: 12 * scale,
+        horizontal: 24 * scale,
+        vertical: 14 * scale,
       ),
     };
   }
 
   /// The icon's edge length.
   double iconSize(BuildContext context) => switch (size) {
-    ButtonSize.small => 16 * _scale(context),
-    ButtonSize.medium => 20 * _scale(context),
-    ButtonSize.large => 24 * _scale(context),
+    ButtonSize.small => 18 * _scale(context),
+    ButtonSize.medium => 22 * _scale(context),
+    ButtonSize.large => 26 * _scale(context),
     ButtonSize.extended => 24 * _scale(context),
   };
 
   /// The loading spinner's edge length.
   double spinnerSize(BuildContext context) => switch (size) {
-    ButtonSize.small => 14 * _scale(context),
-    ButtonSize.medium => 18 * _scale(context),
-    ButtonSize.large => 22 * _scale(context),
-    ButtonSize.extended => 18 * _scale(context),
+    ButtonSize.small => 16 * _scale(context),
+    ButtonSize.medium => 20 * _scale(context),
+    ButtonSize.large => 24 * _scale(context),
+    ButtonSize.extended => 20 * _scale(context),
   };
 }

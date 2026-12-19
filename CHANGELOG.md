@@ -7,10 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.1.0] - 2026-12-13
 
-Maintenance release focused on reliable card scanning and a leaner entry
-creation flow. **No vault schema change.** The existing offline/fail-closed
-security behaviour, unlock and reveal-generation guards, EN/FR parity and RTL
-and 200% text-scale layouts are unchanged.
+Maintenance release focused on reliable card scanning, a leaner entry
+creation flow, and desktop usability improvements. **No vault schema change.**
+The existing offline/fail-closed security behaviour, unlock and reveal-generation
+guards, EN/FR parity and RTL and 200% text-scale layouts are unchanged.
 
 ### Fixed
 
@@ -23,8 +23,18 @@ and 200% text-scale layouts are unchanged.
 - The recogniser passes each recognised line separately to the Dart parser, and
   the camera capture is kept at full resolution so printed digits stay legible.
 
+### Added
+
+- A keyboard shortcuts cheatsheet (desktop-friendly) showing platform keys
+  (`Ctrl`/`⌘`), available from Help and Quick Actions.
+- More in-app navigation keymaps: `Ctrl/Cmd+K` quick actions, `Ctrl/Cmd+F`
+  search (jumps to Vault and focuses search), `Ctrl/Cmd+N` new item,
+  `Ctrl/Cmd+L` lock vault, `Ctrl/Cmd+,` settings, `Ctrl/Cmd+/` or `F1`
+  shortcuts, and `Ctrl/Cmd+1..4` tab switching.
+
 ### Changed
 
+- Improved button sizing/padding for clearer click/touch targets across the UI.
 - Adding an item asks for the kind only once: the editor no longer repeats the
   kind selector for a newly created login, card or note.
 - Scanning a card from the add-item sheet now starts the camera (or the gallery
@@ -36,6 +46,10 @@ and 200% text-scale layouts are unchanged.
   scanned card keeps the keyboard closed on its prefilled fields.
 - Add-item tiles have one tap surface and one label instead of nested gesture
   detectors, keeping the sheet light on touch and for screen readers.
+- OTA updates are now OS-aware: Android keeps in-app APK install; Linux/macOS/Windows
+  detect the matching release asset (AppImage/dmg/exe) and guide manual install
+  instead of using the Android installer path. Manifest parsing remains
+  backward-compatible with the existing Android-only manifest.
 
 ## [3.0.0] - 2026-12-11
 

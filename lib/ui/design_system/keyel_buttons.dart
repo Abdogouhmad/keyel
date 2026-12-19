@@ -80,8 +80,10 @@ class KeyelPillButton extends StatelessWidget {
           foregroundColor: foreground,
           disabledBackgroundColor: scheme.onSurface.withValues(alpha: 0.12),
           disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.38),
-          minimumSize: Size(64, height),
-          padding: const EdgeInsets.symmetric(horizontal: KeyelSpacing.lg),
+          minimumSize: Size(72, height),
+          padding: EdgeInsets.symmetric(
+            horizontal: height >= 56 ? KeyelSpacing.xl : KeyelSpacing.lg,
+          ),
           elevation: 0,
           shape: const RoundedRectangleBorder(
             borderRadius: KeyelTheme.pillRadius,

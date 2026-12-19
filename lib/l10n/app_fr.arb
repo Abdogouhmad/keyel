@@ -21,6 +21,16 @@
     "description": "User-facing copy: navSettings (fr template)."
   },
   "actionBack": "Retour",
+  "keyboardShortcutsTitle": "Raccourcis clavier",
+  "@keyboardShortcutsTitle": {"description": "Title for the keyboard shortcuts cheatsheet."},
+  "keyboardShortcutsSubtitle": "Naviguez plus vite dans Keyel",
+  "@keyboardShortcutsSubtitle": {"description": "Subtitle for the keyboard shortcuts cheatsheet."},
+  "otaPlatformNotSupported": "L’installation intégrée est disponible uniquement sur Android. Téléchargez la mise à jour depuis la page des versions pour cette plateforme.",
+  "@otaPlatformNotSupported": {"description": "Shown when OTA install is not supported on the current platform."},
+  "otaOpenReleasePage": "Ouvrir la page des versions",
+  "@otaOpenReleasePage": {"description": "Button that opens the release download page."},
+  "otaDesktopInstallHint": "Téléchargez le paquet pour votre système et installez-le manuellement. Votre coffre reste local.",
+  "@otaDesktopInstallHint": {"description": "Hint shown on desktop OTA screens."},
   "@actionBack": {
     "description": "User-facing copy: actionBack (fr template)."
   },

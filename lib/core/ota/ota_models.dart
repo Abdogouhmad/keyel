@@ -85,10 +85,10 @@ class OtaRelease {
   /// Publication timestamp.
   final DateTime publishedAt;
 
-  /// Direct download URL for the APK asset.
+  /// Direct download URL for the selected release asset.
   final String downloadUrl;
 
-  /// File name of the APK (e.g. `keyel-v1.1.0-universal.apk`).
+  /// File name of the selected release asset.
   final String fileName;
 
   /// File size in bytes.
@@ -96,6 +96,9 @@ class OtaRelease {
 
   /// Optional expected SHA-256 checksum.
   final String? sha256;
+
+  /// Whether the selected asset can be installed in-app (Android APK).
+  bool get isAndroidApk => fileName.toLowerCase().endsWith('.apk');
 
   /// Whether this release is marked as pre-release / beta.
   final bool isPrerelease;
