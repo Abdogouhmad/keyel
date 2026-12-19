@@ -526,8 +526,8 @@ abstract final class CardTextParser {
   );
   static final _initialToken = RegExp(r'^[A-Za-zÀ-ÖØ-öø-ÿ]\.?$');
   static final _repeatedSpaces = RegExp(r'\s+');
-  static final _uppercaseLetter = RegExp(r'[A-ZÀ-ÖØ-Þ]');
-  static final _nonDigits = RegExp(r'[^0-9]');
+  static final _uppercaseLetter = RegExp('[A-ZÀ-ÖØ-Þ]');
+  static final _nonDigits = RegExp('[^0-9]');
 
   static String? _findCardholder(String text, String? number) {
     final numberDigits = number?.replaceAll(_nonDigits, '');
