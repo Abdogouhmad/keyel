@@ -53,6 +53,32 @@ class VaultListPane extends StatelessWidget {
     controller.startSelection(entry.id);
   }
 
+  /// Top-bar actions. The shortcuts cheatsheet is desktop-only; the spacing is
+  /// conditional too so a hidden button leaves no gap on phones and tablets.
+  Widget _topBarActions(BuildContext context) {
+    final l10n = l10nOf(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isDesktopTarget(context)) ...[
+          const KeyboardShortcutsButton(),
+          const SizedBox(width: KeyelSpacing.xs),
+        ],
+        KeyelIconHull(
+          icon: Icons.bolt_rounded,
+          tooltip: l10n.quickActionsTooltip,
+          onPressed: onQuickActions,
+        ),
+        const SizedBox(width: KeyelSpacing.xs),
+        KeyelIconHull(
+          icon: Icons.lock_rounded,
+          tooltip: l10n.actionLockVault,
+          onPressed: onLock,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = l10nOf(context);
@@ -93,22 +119,7 @@ class VaultListPane extends StatelessWidget {
               : KeyelTopBar(
                   title: l10n.vaultTopBarTitle,
                   icon: Icons.shield_rounded,
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      KeyelIconHull(
-                        icon: Icons.bolt_rounded,
-                        tooltip: l10n.quickActionsTooltip,
-                        onPressed: onQuickActions,
-                      ),
-                      const SizedBox(width: KeyelSpacing.xs),
-                      KeyelIconHull(
-                        icon: Icons.lock_rounded,
-                        tooltip: l10n.actionLockVault,
-                        onPressed: onLock,
-                      ),
-                    ],
-                  ),
+                  trailing: _topBarActions(context),
                 ),
         ),
         SliverToBoxAdapter(

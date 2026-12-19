@@ -5,6 +5,24 @@ All notable changes to Keyel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-12-19
+
+Desktop-focused maintenance release. **No vault schema change.** The existing
+offline/fail-closed security behaviour, unlock and reveal-generation guards,
+EN/FR parity and RTL and 200% text-scale layouts are unchanged.
+
+### Added
+
+- A keyboard shortcuts button on the vault home, shown only on desktop targets
+  (Windows, macOS and Linux). It opens a centered dialog with the active keymap,
+  using `⌘` on Apple platforms and `Ctrl` elsewhere.
+
+### Changed
+
+- The desktop shortcuts action uses a compact 40×40 dp hit target with a 20 dp
+  glyph, so the top bar stays pointer-friendly without the larger touch target
+  used on phones.
+
 ## [3.1.0] - 2026-12-13
 
 Maintenance release focused on reliable card scanning, a leaner entry

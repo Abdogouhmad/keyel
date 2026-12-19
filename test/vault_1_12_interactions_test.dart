@@ -13,6 +13,7 @@ import 'package:keyel/features/entry/entry_detail_screen.dart';
 import 'package:keyel/features/quick_actions/quick_actions_sheet.dart';
 import 'package:keyel/features/vault/widgets/vault_list_pane.dart';
 import 'package:keyel/src/rust/api/models.dart';
+import 'package:keyel/ui/adaptive/keyboard_shortcuts_sheet.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
 import 'package:keyel/ui/theme/keyel_theme.dart';
 
@@ -90,13 +91,15 @@ Widget _host(
   required double width,
   TextScaler textScaler = TextScaler.noScaling,
   TextDirection direction = TextDirection.ltr,
+  TargetPlatform? platform,
 }) {
+  final theme = KeyelTheme.light();
   return UncontrolledProviderScope(
     container: container,
     child: MediaQuery(
       data: MediaQueryData(size: Size(width, 900), textScaler: textScaler),
       child: MaterialApp.router(
-        theme: KeyelTheme.light(),
+        theme: platform == null ? theme : theme.copyWith(platform: platform),
         routerConfig: container.read(appRouterProvider),
         builder: (context, child) => Directionality(
           textDirection: direction,
@@ -132,6 +135,7 @@ void main() {
     String location = KeyelRoutes.vault,
     TextScaler textScaler = TextScaler.noScaling,
     TextDirection direction = TextDirection.ltr,
+    TargetPlatform? platform,
   }) async {
     await _surface(tester, width);
     final container = _container(location);
@@ -142,6 +146,7 @@ void main() {
         width: width,
         textScaler: textScaler,
         direction: direction,
+        platform: platform,
       ),
     );
     await tester.pumpAndSettle();
@@ -190,6 +195,28 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('phone home hides the desktop shortcuts button', (tester) async {
+    await pumpVault(tester, width: 400, platform: TargetPlatform.android);
+
+    expect(find.byIcon(Icons.keyboard_rounded), findsNothing);
+  });
+
+  testWidgets('desktop home shortcuts button opens a cheatsheet dialog', (
+    tester,
+  ) async {
+    await pumpVault(tester, width: 1400, platform: TargetPlatform.windows);
+
+    final button = find.byIcon(Icons.keyboard_rounded);
+    expect(button, findsOneWidget);
+    expect(tester.getSize(button), const Size(40, 40));
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(KeyboardShortcutsSheet), findsOneWidget);
   });
 
   testWidgets('palette offers six static actions and entry results', (

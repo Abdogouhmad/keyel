@@ -11,6 +11,37 @@ Future<void> showKeyboardShortcutsSheet(BuildContext context) {
   );
 }
 
+/// Shows the keyboard shortcuts cheatsheet as a centered desktop dialog.
+///
+/// The adaptive sheet remains the default for help surfaces; this variant is
+/// used by the desktop-only home button so the reference is a deliberate dialog
+/// rather than an edge-anchored side sheet.
+Future<void> showKeyboardShortcutsDialog(BuildContext context) {
+  final direction = Directionality.of(context);
+  final barrierLabel = l10nOf(context).keyboardShortcutsTitle;
+
+  return showDialog<void>(
+    context: context,
+    barrierLabel: barrierLabel,
+    builder: (dialogContext) => Directionality(
+      textDirection: direction,
+      child: Dialog(
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: KeyelSpacing.lg,
+          vertical: KeyelSpacing.xl,
+        ),
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.82,
+          ),
+          child: const KeyboardShortcutsSheet(),
+        ),
+      ),
+    ),
+  );
+}
+
 /// A compact, desktop-friendly keyboard shortcuts reference.
 class KeyboardShortcutsSheet extends StatelessWidget {
   /// Creates the cheatsheet.
