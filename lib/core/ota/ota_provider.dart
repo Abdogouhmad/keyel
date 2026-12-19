@@ -220,14 +220,6 @@ class OtaNotifier extends Notifier<OtaState> {
       return false;
     }
 
-    if (!_service.platform.supportsInAppInstall) {
-      state = state.copyWith(
-        step: OtaStep.error,
-        errorMessage: () => currentL10n.otaPlatformNotSupported,
-      );
-      return false;
-    }
-
     try {
       // Permission prompts can take arbitrary time, so settle them first. The
       // re-hash below is then the last await before handing the file over.
@@ -255,6 +247,14 @@ class OtaNotifier extends Notifier<OtaState> {
           errorMessage: () => currentL10n.otaReverifyFailed,
           isChecksumVerified: false,
           downloadedFilePath: () => null,
+        );
+        return false;
+      }
+
+      if (!_service.platform.supportsInAppInstall) {
+        state = state.copyWith(
+          step: OtaStep.error,
+          errorMessage: () => currentL10n.otaPlatformNotSupported,
         );
         return false;
       }
