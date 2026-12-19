@@ -36,7 +36,7 @@ class OtaService {
     OtaPlatform? platform,
     this.customManifestUrl,
   }) : _client = client ?? http.Client(),
-       _platform = platform ?? const OtaPlatform();
+       platform = platform ?? const OtaPlatform();
 
   /// GitHub repository in `owner/repo` format.
   final String repo;
@@ -45,7 +45,11 @@ class OtaService {
   final String? customManifestUrl;
 
   final http.Client _client;
-  final OtaPlatform _platform;
+
+  /// Platform adapter used for OS detection and install handoff.
+  final OtaPlatform platform;
+
+  OtaPlatform get _platform => platform;
 
   /// URI of the manifest for [channel].
   ///
@@ -144,23 +148,53 @@ class OtaService {
   /// object), so the caller can fall back to [_parseSingleRelease].
   OtaRelease? _parseManifest(Map<String, dynamic> json) {
     final version = (json['latestVersionName'] as String? ?? '').trim();
+    final publishedAtStr = json['publishedAt'] as String?;
+    final declaredChannel = json['channel'] as String?;
+    final releaseNotes = json['releaseNotes'] as String? ?? '';
+    final publishedAt = publishedAtStr != null
+        ? DateTime.tryParse(publishedAtStr) ?? DateTime.now()
+        : DateTime.now();
+
+    // Preferred format: platform-specific assets.
+    final assets = json['assets'];
+    if (assets is Map<String, dynamic>) {
+      final picked = _pickManifestAsset(assets);
+      if (picked != null) {
+        final url = (picked['url'] as String? ?? '').trim();
+        final sha256 = picked['sha256'] as String?;
+        if (url.isNotEmpty && isValidOtaChecksum(sha256)) {
+          return OtaRelease(
+            version: version,
+            tagName: (json['tagName'] as String? ?? 'v$version').trim(),
+            title: (json['title'] as String? ?? 'Keyel $version').trim(),
+            releaseNotes: releaseNotes,
+            publishedAt: publishedAt,
+            downloadUrl: url,
+            fileName: (picked['fileName'] as String? ?? url.split('/').last)
+                .trim(),
+            fileSize: picked['size'] as int? ?? 0,
+            sha256: sha256!.trim(),
+            isPrerelease:
+                json['isPrerelease'] == true || declaredChannel == 'beta',
+            versionCode: json['latestVersionCode'] as int?,
+            minSupportedVersionCode: json['minSupportedVersionCode'] as int?,
+            isMandatory: json['mandatory'] == true,
+          );
+        }
+      }
+    }
+
+    // Backward-compatible Android manifest.
     final apkUrl = (json['apkUrl'] as String? ?? '').trim();
     if (version.isEmpty || apkUrl.isEmpty) return null;
-
-    final publishedAtStr = json['publishedAt'] as String?;
     final sha256 = json['sha256'] as String?;
-    // A publish with a missing/malformed hash is a broken release, not an
-    // unverified one we should offer to install.
     if (!isValidOtaChecksum(sha256)) return null;
-    final declaredChannel = json['channel'] as String?;
     return OtaRelease(
       version: version,
       tagName: 'v$version',
       title: 'Keyel $version',
-      releaseNotes: json['releaseNotes'] as String? ?? '',
-      publishedAt: publishedAtStr != null
-          ? DateTime.tryParse(publishedAtStr) ?? DateTime.now()
-          : DateTime.now(),
+      releaseNotes: releaseNotes,
+      publishedAt: publishedAt,
       downloadUrl: apkUrl,
       fileName: apkUrl.split('/').last,
       fileSize: json['size'] as int? ?? 0,
@@ -170,6 +204,39 @@ class OtaService {
       minSupportedVersionCode: json['minSupportedVersionCode'] as int?,
       isMandatory: json['mandatory'] == true,
     );
+  }
+
+  Map<String, dynamic>? _pickManifestAsset(Map<String, dynamic> assets) {
+    final platform = _platform.preferredAssetHint.toLowerCase();
+    // Prefer exact OS key.
+    final osKey = _manifestOsKey();
+    final byOs = assets[osKey];
+    if (byOs is Map<String, dynamic>) return byOs;
+    // Fallback: scan values for matching file extension.
+    for (final entry in assets.entries) {
+      final value = entry.value;
+      if (value is! Map<String, dynamic>) continue;
+      final name =
+          ((value['fileName'] as String?) ?? (value['url'] as String?) ?? '')
+              .toLowerCase();
+      if (platform.isNotEmpty && name.contains(platform.toLowerCase())) {
+        return value;
+      }
+    }
+    // Android fallback key.
+    final android = assets['android'];
+    return android is Map<String, dynamic> ? android : null;
+  }
+
+  String _manifestOsKey() {
+    final label = _platform.currentOsLabel.toLowerCase();
+    return switch (label) {
+      'android' => 'android',
+      'linux' => 'linux',
+      'macos' => 'macos',
+      'windows' => 'windows',
+      _ => label,
+    };
   }
 
   OtaRelease? _parseSingleRelease(Map<String, dynamic> json) {
@@ -189,29 +256,13 @@ class OtaService {
         : DateTime.now();
 
     final assets = json['assets'] as List<dynamic>? ?? [];
-
-    // Find the APK asset: prefer arm64 or universal, else any .apk
-    Map<String, dynamic>? chosenAsset;
-    for (final asset in assets) {
-      if (asset is Map<String, dynamic>) {
-        final assetName = (asset['name'] as String? ?? '').toLowerCase();
-        if (assetName.endsWith('.apk')) {
-          if (chosenAsset == null) {
-            chosenAsset = asset;
-          } else if (assetName.contains('arm64') ||
-              assetName.contains('universal')) {
-            chosenAsset = asset;
-          }
-        }
-      }
-    }
-
+    final chosenAsset = _pickReleaseAsset(assets);
     if (chosenAsset == null) return null;
 
     final downloadUrl = chosenAsset['browser_download_url'] as String? ?? '';
     if (downloadUrl.isEmpty) return null;
 
-    final fileName = chosenAsset['name'] as String? ?? 'keyel-update.apk';
+    final fileName = chosenAsset['name'] as String? ?? 'keyel-update';
     final fileSize = chosenAsset['size'] as int? ?? 0;
 
     // Prefer GitHub's asset digest; fall back to a hash in the release body
@@ -229,7 +280,7 @@ class OtaService {
       }
     }
     // The GitHub Releases body is authored text, so the hash may be absent or
-    // malformed. Fail closed instead of installing an unverified APK.
+    // malformed. Fail closed instead of installing an unverified package.
     if (!isValidOtaChecksum(sha256Checksum)) return null;
 
     return OtaRelease(
@@ -244,6 +295,43 @@ class OtaService {
       sha256: sha256Checksum!.trim(),
       isPrerelease: prerelease,
     );
+  }
+
+  Map<String, dynamic>? _pickReleaseAsset(List<dynamic> assets) {
+    final hint = _platform.preferredAssetHint.toLowerCase();
+    Map<String, dynamic>? firstMatch;
+    for (final asset in assets) {
+      if (asset is! Map<String, dynamic>) continue;
+      final name = (asset['name'] as String? ?? '').toLowerCase();
+      if (name.isEmpty) continue;
+      final matchesOs = hint.isNotEmpty && name.contains(hint.toLowerCase());
+      if (!matchesOs) continue;
+      if (hint == '.apk') {
+        if (firstMatch == null) {
+          firstMatch = asset;
+        } else if (name.contains('arm64') || name.contains('universal')) {
+          firstMatch = asset;
+        }
+        continue;
+      }
+      // For desktop prefer x86_64/amd64 when present, else first match.
+      if (firstMatch == null) {
+        firstMatch = asset;
+      } else if (name.contains('x86_64') ||
+          name.contains('amd64') ||
+          name.contains('x64')) {
+        firstMatch = asset;
+      }
+    }
+    if (firstMatch != null) return firstMatch;
+    // Legacy fallback for old manifests/releases.
+    for (final asset in assets) {
+      if (asset is Map<String, dynamic>) {
+        final name = (asset['name'] as String? ?? '').toLowerCase();
+        if (name.endsWith('.apk')) return asset;
+      }
+    }
+    return null;
   }
 
   /// Downloads the release APK with chunking, calculates SHA-256 on the fly,

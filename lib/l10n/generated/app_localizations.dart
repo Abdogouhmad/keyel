@@ -134,6 +134,36 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get actionBack;
 
+  /// Title for the keyboard shortcuts cheatsheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get keyboardShortcutsTitle;
+
+  /// Subtitle for the keyboard shortcuts cheatsheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Move faster around Keyel'**
+  String get keyboardShortcutsSubtitle;
+
+  /// Shown when OTA install is not supported on the current platform.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app install is only supported on Android. Download the update from the releases page for this platform.'**
+  String get otaPlatformNotSupported;
+
+  /// Button that opens the release download page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open release page'**
+  String get otaOpenReleasePage;
+
+  /// Hint shown on desktop OTA screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the package for your OS and install it manually. Your vault stays local.'**
+  String get otaDesktopInstallHint;
+
   /// User-facing copy: actionClose (en template).
   ///
   /// In en, this message translates to:

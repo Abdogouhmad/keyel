@@ -28,6 +28,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionBack => 'Back';
 
   @override
+  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+
+  @override
+  String get keyboardShortcutsSubtitle => 'Move faster around Keyel';
+
+  @override
+  String get otaPlatformNotSupported =>
+      'In-app install is only supported on Android. Download the update from the releases page for this platform.';
+
+  @override
+  String get otaOpenReleasePage => 'Open release page';
+
+  @override
+  String get otaDesktopInstallHint =>
+      'Download the package for your OS and install it manually. Your vault stays local.';
+
+  @override
   String get actionClose => 'Close';
 
   @override

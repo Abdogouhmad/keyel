@@ -14,6 +14,7 @@ import 'package:keyel/data/vault_session_provider.dart';
 import 'package:keyel/features/entry/new_entry_flow.dart';
 import 'package:keyel/features/entry/vault_entry.dart';
 import 'package:keyel/features/quick_actions/quick_action_ranking.dart';
+import 'package:keyel/ui/adaptive/keyboard_shortcuts_sheet.dart';
 import 'package:keyel/ui/keyel.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
 
@@ -224,6 +225,16 @@ class _QuickActionsSheetState extends ConsumerState<QuickActionsSheet> {
         label: l10n.softwareUpdate,
         icon: Icons.system_update_rounded,
         run: (router, _) => router.go(KeyelRoutes.softwareUpdate),
+      ),
+      QuickAction(
+        label: l10n.keyboardShortcutsTitle,
+        icon: Icons.keyboard_rounded,
+        run: (router, _) {
+          final context = router.routerDelegate.navigatorKey.currentContext;
+          if (context != null) {
+            unawaited(showKeyboardShortcutsSheet(context));
+          }
+        },
       ),
     ];
   }
