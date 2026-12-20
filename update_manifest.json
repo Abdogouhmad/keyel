@@ -1,13 +1,39 @@
 {
-  "latestVersionName": "3.2.0",
-  "latestVersionCode": 30200,
+  "latestVersionName": "3.3.0",
+  "latestVersionCode": 30300,
   "minSupportedVersionCode": 10000,
   "mandatory": false,
-  "apkUrl": "https://github.com/Abdogouhmad/keyel/releases/download/v3.2.0/keyel-v3.2.0-universal.apk",
+  "apkUrl": "https://github.com/Abdogouhmad/keyel/releases/download/v3.3.0/keyel-v3.3.0-universal.apk",
   "size": 92338527,
-  "sha256": "17f52f46cd357d0797909a8d8859c044cd5dcb8d328513ba4623d15bc6fc0f35",
-  "releaseNotes": "## [3.2.0] - 2026-12-19\n\nDesktop-focused maintenance release. **No vault schema change.** The existing\noffline/fail-closed security behaviour, unlock and reveal-generation guards,\nEN/FR parity and RTL and 200% text-scale layouts are unchanged.\n\n### Added\n\n- A keyboard shortcuts button on the vault home, shown only on desktop targets\n  (Windows, macOS and Linux). It opens a centered dialog with the active keymap,\n  using `⌘` on Apple platforms and `Ctrl` elsewhere.\n\n### Changed\n\n- The desktop shortcuts action uses a compact 40×40 dp hit target with a 20 dp\n  glyph, so the top bar stays pointer-friendly without the larger touch target\n  used on phones.",
-  "publishedAt": "2026-12-19T17:35:06.272055+00:00",
+  "sha256": "1e1bd14fefda865395771071701d1961efd5d1ce7c727d710ef2140e5de1a8db",
+  "releaseNotes": "## [3.3.0] - 2026-12-20\n\nMaintenance release focused on reliable update notifications, OS-specific OTA\npackages, and a calmer desktop shell. **No vault schema change.** The existing\noffline/fail-closed security behaviour, unlock and reveal-generation guards,\nEN/FR parity and RTL and 200% text-scale layouts are unchanged.\n\n### Fixed\n\n- Automatic update checks now always run once on a cold start, even when the\n  previous check was recent. An update published just after the last check can\n  no longer be missed because of the foreground throttle.\n- The OS notification is retried after the Android permission prompt settles.\n  A first-ever check can no longer lose the notification by racing the grant;\n  declining the permission still leaves the in-app banner intact.\n- Linux now raises a desktop notification for a newly discovered update through\n  `notify-send`. A missing notification daemon is harmless and never blocks the\n  in-app banner.\n- OTA asset selection is OS-specific end to end. The release manifest publishes\n  a signed, hashed asset for Android, Linux, macOS and Windows, and the client\n  never falls back to an Android APK on a desktop platform. Legacy Android-only\n  manifests remain supported on Android.\n\n### Changed\n\n- Every keyboard-shortcuts entry point now opens the same surface: a centered\n  dialog on desktop and an edge-anchored sheet on phones. The compact rail adds\n  tooltips for its icon-only destinations.\n- Desktop top-bar actions share one 40×40 dp hit target, the vault search field\n  has an explicit clear action, and OTA actions no longer stretch across the\n  full desktop width.\n\nDesktop-focused maintenance release. **No vault schema change.** The existing\noffline/fail-closed security behaviour, unlock and reveal-generation guards,\nEN/FR parity and RTL and 200% text-scale layouts are unchanged.\n\n### Added\n\n- A keyboard shortcuts button on the vault home, shown only on desktop targets\n  (Windows, macOS and Linux). It opens a centered dialog with the active keymap,\n  using `⌘` on Apple platforms and `Ctrl` elsewhere.\n\n### Changed\n\n- The desktop shortcuts action uses a compact 40×40 dp hit target with a 20 dp\n  glyph, so the top bar stays pointer-friendly without the larger touch target\n  used on phones.",
+  "publishedAt": "2026-12-20T17:48:45.543140+00:00",
   "channel": "stable",
-  "isPrerelease": false
+  "isPrerelease": false,
+  "assets": {
+    "android": {
+      "fileName": "keyel-v3.3.0-universal.apk",
+      "url": "https://github.com/Abdogouhmad/keyel/releases/download/v3.3.0/keyel-v3.3.0-universal.apk",
+      "size": 92338527,
+      "sha256": "1e1bd14fefda865395771071701d1961efd5d1ce7c727d710ef2140e5de1a8db"
+    },
+    "linux": {
+      "fileName": "keyel-v3.3.0-linux-x64.AppImage",
+      "url": "https://github.com/Abdogouhmad/keyel/releases/download/v3.3.0/keyel-v3.3.0-linux-x64.AppImage",
+      "size": 13761016,
+      "sha256": "76e49f30428790e6c4b097940cc8d4239da7464e13a0b2ebeaf172063345d14b"
+    },
+    "windows": {
+      "fileName": "keyel-v3.3.0-windows-x64-setup.exe",
+      "url": "https://github.com/Abdogouhmad/keyel/releases/download/v3.3.0/keyel-v3.3.0-windows-x64-setup.exe",
+      "size": 13420430,
+      "sha256": "704c04459097decb14c2ed616f8d489f97088b115ab0fd460f080015fdd2c414"
+    },
+    "macos": {
+      "fileName": "keyel-v3.3.0-macos-universal.dmg",
+      "url": "https://github.com/Abdogouhmad/keyel/releases/download/v3.3.0/keyel-v3.3.0-macos-universal.dmg",
+      "size": 28505796,
+      "sha256": "7579520fd2256f28cd596f5956fec901f1f4000e1619c4ca77d2b1f9db3e9051"
+    }
+  }
 }
