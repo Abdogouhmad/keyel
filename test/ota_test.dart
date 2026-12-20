@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:keyel/core/ota/ota_models.dart';
+import 'package:keyel/core/ota/ota_platform.dart';
 import 'package:keyel/core/ota/ota_provider.dart';
 import 'package:keyel/core/ota/ota_service.dart';
 import 'package:keyel/core/platform/update_notifications.dart';
@@ -121,6 +122,24 @@ class _TamperableOtaService extends OtaService {
   }
 }
 
+/// Platform adapter that lets asset-selection tests simulate each OS on any
+/// test runner.
+class _FakeOtaPlatform extends OtaPlatform {
+  new(this.label, this.hint);
+
+  final String label;
+  final String hint;
+
+  @override
+  String get currentOsLabel => label;
+
+  @override
+  String get preferredAssetHint => hint;
+
+  @override
+  bool get supportsInAppInstall => label == 'Android';
+}
+
 /// Client that reports a different final URL than the one requested, simulating
 /// an HTTPS manifest URL redirected to plain HTTP. `MockClient` can only return
 /// a `Response`, which has no `request` field, so `send()` is overridden here.
@@ -144,8 +163,11 @@ class _FinalUrlClient extends http.BaseClient {
 /// Notification adapter that records posts without touching the platform.
 class _FakeUpdateNotifications extends UpdateNotificationPlatform {
   bool enabled = false;
+  bool showSucceeds = true;
   int permissionRequests = 0;
+  Future<void> Function()? onPermissionRequested;
   final List<String> postedVersions = <String>[];
+  final List<String> successfulVersions = <String>[];
 
   @override
   Future<bool> areNotificationsEnabled() async => enabled;
@@ -153,6 +175,8 @@ class _FakeUpdateNotifications extends UpdateNotificationPlatform {
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;
+    final hook = onPermissionRequested;
+    if (hook != null) await hook();
     enabled = true;
     return true;
   }
@@ -163,6 +187,8 @@ class _FakeUpdateNotifications extends UpdateNotificationPlatform {
     required String channel,
   }) async {
     postedVersions.add(version);
+    if (!showSucceeds) return false;
+    successfulVersions.add(version);
     return true;
   }
 }
@@ -322,7 +348,10 @@ void main() {
         return http.Response(jsonEncode(mockGithubResponse), 200);
       });
 
-      final service = OtaService(client: mockClient);
+      final service = OtaService(
+        client: mockClient,
+        platform: _FakeOtaPlatform('Android', '.apk'),
+      );
 
       // On stable channel: should skip v1.2.0 (prerelease) and select v1.1.0
       final stableUpdate = await service.checkForUpdate(
@@ -379,7 +408,10 @@ void main() {
         );
       });
 
-      final service = OtaService(client: mockClient);
+      final service = OtaService(
+        client: mockClient,
+        platform: _FakeOtaPlatform('Android', '.apk'),
+      );
       final update = await service.checkForUpdate(currentVersion: '1.1.0');
 
       expect(update, isNotNull);
@@ -394,6 +426,147 @@ void main() {
 
       // Already on the manifest's version: nothing to do.
       expect(await service.checkForUpdate(currentVersion: '1.2.0'), isNull);
+    });
+
+    test(
+      'legacy Android manifest is not offered to desktop platforms',
+      () async {
+        final manifestClient = MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'latestVersionName': '1.2.0',
+              'apkUrl':
+                  'https://github.com/Abdogouhmad/keyel/releases/download/'
+                  'v1.2.0/keyel-v1.2.0-universal.apk',
+              'size': 12345678,
+              'sha256': List.filled(64, 'a').join(),
+            }),
+            200,
+          );
+        });
+
+        final desktop = OtaService(
+          client: manifestClient,
+          platform: _FakeOtaPlatform('Linux', '.AppImage'),
+        );
+        expect(await desktop.checkForUpdate(currentVersion: '1.1.0'), isNull);
+      },
+    );
+
+    test('assets manifest selects the package for each OS', () async {
+      final sha = List.filled(64, 'c').join();
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'latestVersionName': '1.3.0',
+            'assets': {
+              'android': {
+                'fileName': 'keyel-v1.3.0-universal.apk',
+                'url': 'https://example.com/keyel-v1.3.0-universal.apk',
+                'size': 100,
+                'sha256': sha,
+              },
+              'linux': {
+                'fileName': 'keyel-v1.3.0-linux-x64.AppImage',
+                'url': 'https://example.com/keyel-v1.3.0-linux-x64.AppImage',
+                'size': 200,
+                'sha256': sha,
+              },
+              'windows': {
+                'fileName': 'keyel-v1.3.0-windows-x64-setup.exe',
+                'url': 'https://example.com/keyel-v1.3.0-windows-x64-setup.exe',
+                'size': 300,
+                'sha256': sha,
+              },
+              'macos': {
+                'fileName': 'keyel-v1.3.0-macos-universal.dmg',
+                'url': 'https://example.com/keyel-v1.3.0-macos-universal.dmg',
+                'size': 400,
+                'sha256': sha,
+              },
+            },
+          }),
+          200,
+        );
+      });
+
+      Future<String?> picked(String label, String hint) async {
+        final update = await OtaService(
+          client: client,
+          platform: _FakeOtaPlatform(label, hint),
+        ).checkForUpdate(currentVersion: '1.2.0');
+        return update?.fileName;
+      }
+
+      expect(
+        await picked('Android', '.apk'),
+        equals('keyel-v1.3.0-universal.apk'),
+      );
+      expect(
+        await picked('Linux', '.AppImage'),
+        equals('keyel-v1.3.0-linux-x64.AppImage'),
+      );
+      expect(
+        await picked('Windows', '.exe'),
+        equals('keyel-v1.3.0-windows-x64-setup.exe'),
+      );
+      expect(
+        await picked('macOS', '.dmg'),
+        equals('keyel-v1.3.0-macos-universal.dmg'),
+      );
+    });
+
+    test('release assets are ranked per OS, never falling back to an APK on desktop', () async {
+      final sha = List.filled(64, 'd').join();
+      final jsonAssets = [
+        {'name': 'keyel-v2.0.0-arm64-v8a.apk', 'size': 1},
+        {'name': 'keyel-v2.0.0-universal.apk', 'size': 2},
+        {'name': 'keyel-v2.0.0-linux-x64.AppImage', 'size': 3},
+        {'name': 'keyel-v2.0.0-linux-x64.tar.gz', 'size': 4},
+        {'name': 'keyel-v2.0.0-windows-x64.zip', 'size': 5},
+        {'name': 'keyel-v2.0.0-windows-x64-setup.exe', 'size': 6},
+        {'name': 'keyel-v2.0.0-macos-universal.zip', 'size': 7},
+        {'name': 'keyel-v2.0.0-macos-universal.dmg', 'size': 8},
+      ];
+      final body = jsonEncode({
+        'tag_name': 'v2.0.0',
+        'name': 'keyel 2.0.0',
+        'body': sha,
+        'assets': [
+          for (final a in jsonAssets)
+            {
+              ...a,
+              'digest': 'sha256:$sha',
+              'browser_download_url': 'https://example.com/${a['name']}',
+            },
+        ],
+      });
+
+      Future<String?> picked(String label, String hint) async {
+        final service = OtaService(
+          client: MockClient((_) async => http.Response(body, 200)),
+          platform: _FakeOtaPlatform(label, hint),
+        );
+        final update = await service.checkForUpdate(currentVersion: '1.0.0');
+        return update?.fileName;
+      }
+
+      expect(
+        await picked('Android', '.apk'),
+        equals('keyel-v2.0.0-universal.apk'),
+      );
+      expect(
+        await picked('Linux', '.AppImage'),
+        equals('keyel-v2.0.0-linux-x64.AppImage'),
+      );
+      expect(
+        await picked('Windows', '.exe'),
+        equals('keyel-v2.0.0-windows-x64-setup.exe'),
+      );
+      expect(
+        await picked('macOS', '.dmg'),
+        equals('keyel-v2.0.0-macos-universal.dmg'),
+      );
     });
 
     test('beta channel reads its own manifest and marks prereleases', () async {
@@ -417,7 +590,10 @@ void main() {
         );
       });
 
-      final service = OtaService(client: mockClient);
+      final service = OtaService(
+        client: mockClient,
+        platform: _FakeOtaPlatform('Android', '.apk'),
+      );
       final update = await service.checkForUpdate(
         currentVersion: '1.8.2',
         channel: OtaChannel.beta,
@@ -478,7 +654,10 @@ void main() {
         );
       });
 
-      final service = OtaService(client: mockClient);
+      final service = OtaService(
+        client: mockClient,
+        platform: _FakeOtaPlatform('Android', '.apk'),
+      );
       final container = ProviderContainer(
         overrides: [otaServiceProvider.overrideWithValue(service)],
       );
@@ -508,6 +687,7 @@ void main() {
       () async {
         final sha = List.filled(64, 'c').join();
         final service = OtaService(
+          platform: _FakeOtaPlatform('Android', '.apk'),
           client: MockClient((request) async {
             return http.Response(
               jsonEncode({
@@ -551,6 +731,45 @@ void main() {
       },
     );
 
+    test('a permission race still posts the first OS notification', () async {
+      final sha = List.filled(64, 'e').join();
+      final service = OtaService(
+        platform: _FakeOtaPlatform('Android', '.apk'),
+        client: MockClient((_) async {
+          return http.Response(
+            jsonEncode({
+              'latestVersionName': '99.0.0',
+              'apkUrl': 'https://example.com/keyel-v99.0.0-universal.apk',
+              'size': 1234,
+              'sha256': sha,
+            }),
+            200,
+          );
+        }),
+      );
+      final notifications = _FakeUpdateNotifications()..showSucceeds = false;
+      notifications.onPermissionRequested = () async {
+        // The manifest is already downloaded while the OS prompt is still up.
+        notifications.showSucceeds = true;
+      };
+      final container = ProviderContainer(
+        overrides: [
+          otaServiceProvider.overrideWithValue(service),
+          updateNotificationProvider.overrideWithValue(notifications),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(otaProvider.notifier);
+      final prompt = notifier.maybePromptForNotifications();
+      await notifier.checkForUpdates(userInitiated: false);
+      await prompt;
+      await notifier.notifyIfAvailable();
+
+      expect(notifications.successfulVersions, equals(['99.0.0']));
+      expect(AppPreferences.instance.otaLastNotifiedVersion, equals('99.0.0'));
+    });
+
     test('a failed silent check stays quiet', () async {
       final service = OtaService(
         client: MockClient((request) async => throw StateError('offline')),
@@ -573,6 +792,7 @@ void main() {
       'channel, auto-check and banner dismissal survive a rebuild',
       () async {
         final service = OtaService(
+          platform: _FakeOtaPlatform('Android', '.apk'),
           client: MockClient((request) async {
             return http.Response(
               jsonEncode({

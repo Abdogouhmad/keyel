@@ -5,7 +5,37 @@ All notable changes to Keyel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.2.0] - 2026-12-19
+## [3.3.0] - 2026-12-20
+
+Maintenance release focused on reliable update notifications, OS-specific OTA
+packages, and a calmer desktop shell. **No vault schema change.** The existing
+offline/fail-closed security behaviour, unlock and reveal-generation guards,
+EN/FR parity and RTL and 200% text-scale layouts are unchanged.
+
+### Fixed
+
+- Automatic update checks now always run once on a cold start, even when the
+  previous check was recent. An update published just after the last check can
+  no longer be missed because of the foreground throttle.
+- The OS notification is retried after the Android permission prompt settles.
+  A first-ever check can no longer lose the notification by racing the grant;
+  declining the permission still leaves the in-app banner intact.
+- Linux now raises a desktop notification for a newly discovered update through
+  `notify-send`. A missing notification daemon is harmless and never blocks the
+  in-app banner.
+- OTA asset selection is OS-specific end to end. The release manifest publishes
+  a signed, hashed asset for Android, Linux, macOS and Windows, and the client
+  never falls back to an Android APK on a desktop platform. Legacy Android-only
+  manifests remain supported on Android.
+
+### Changed
+
+- Every keyboard-shortcuts entry point now opens the same surface: a centered
+  dialog on desktop and an edge-anchored sheet on phones. The compact rail adds
+  tooltips for its icon-only destinations.
+- Desktop top-bar actions share one 40×40 dp hit target, the vault search field
+  has an explicit clear action, and OTA actions no longer stretch across the
+  full desktop width.
 
 Desktop-focused maintenance release. **No vault schema change.** The existing
 offline/fail-closed security behaviour, unlock and reveal-generation guards,

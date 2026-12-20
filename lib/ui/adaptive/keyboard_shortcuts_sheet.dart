@@ -11,11 +11,21 @@ Future<void> showKeyboardShortcutsSheet(BuildContext context) {
   );
 }
 
+/// Shows the cheatsheet in the form that fits the target platform.
+///
+/// Desktop gets a centered dialog; phones get an edge-anchored sheet. Every
+/// entry point (home button, palette, help and the `?`/`F1` shortcut) uses this
+/// helper so the same action always opens the same surface.
+Future<void> showKeyboardShortcutsAdaptive(BuildContext context) {
+  return isDesktopTarget(context)
+      ? showKeyboardShortcutsDialog(context)
+      : showKeyboardShortcutsSheet(context);
+}
+
 /// Shows the keyboard shortcuts cheatsheet as a centered desktop dialog.
 ///
-/// The adaptive sheet remains the default for help surfaces; this variant is
-/// used by the desktop-only home button so the reference is a deliberate dialog
-/// rather than an edge-anchored side sheet.
+/// Centering keeps the reference beside the pointer-driven desktop chrome
+/// instead of anchoring it to a screen edge.
 Future<void> showKeyboardShortcutsDialog(BuildContext context) {
   final direction = Directionality.of(context);
   final barrierLabel = l10nOf(context).keyboardShortcutsTitle;

@@ -7,6 +7,6 @@ abstract final class AppInfo {
   /// Human-readable app version, for example `3.1.0`.
   static const String version = String.fromEnvironment(
     'KEYEL_VERSION',
-    defaultValue: '3.1.0',
+    defaultValue: '3.3.0',
   );
 }

@@ -77,6 +77,42 @@ class _VaultSearchBarState extends ConsumerState<VaultSearchBar> {
     widget.onSearchChanged(term);
   }
 
+  void _clearSearch() {
+    _commitPendingSearch();
+    _searchController.clear();
+    _previousQuery = '';
+    widget.onSearchChanged('');
+  }
+
+  Widget _buildTrailing(ColorScheme scheme) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _searchController,
+      builder: (context, value, _) {
+        if (value.text.isEmpty) {
+          return Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.verified_user_rounded,
+              size: 20,
+              color: scheme.primary,
+            ),
+          );
+        }
+        return IconButton(
+          icon: const Icon(Icons.close_rounded),
+          tooltip: l10nOf(context).actionClear,
+          color: scheme.onSurfaceVariant,
+          onPressed: _clearSearch,
+        );
+      },
+    );
+  }
+
   bool get _showRecentSearches => _searchFocused && widget.query.trim().isEmpty;
 
   @override
@@ -94,19 +130,7 @@ class _VaultSearchBarState extends ConsumerState<VaultSearchBar> {
             focusNode: focusNode,
             hintText: l10nOf(context).vaultSearchHint,
             onChanged: _handleSearchChanged,
-            trailing: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.verified_user_rounded,
-                size: 20,
-                color: scheme.primary,
-              ),
-            ),
+            trailing: _buildTrailing(scheme),
           ),
         ),
         if (_showRecentSearches)

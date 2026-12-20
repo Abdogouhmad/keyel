@@ -67,19 +67,27 @@ class _OtaCheckHostState extends ConsumerState<OtaCheckHost>
     }
   }
 
+  /// A cold start always checks once, even if the persisted timestamp is recent
+  /// (for example when the app was killed shortly after a previous check). An
+  /// update published in that window would otherwise never raise a banner.
+  bool _startupCheckPending = true;
+
   void _resumed() {
     _timer?.cancel();
     _timer = Timer.periodic(widget.checkInterval, (_) => _maybeCheck());
-    unawaited(_maybeCheck());
+    final ignoreInterval = _startupCheckPending;
+    _startupCheckPending = false;
+    unawaited(_maybeCheck(ignoreInterval: ignoreInterval));
   }
 
-  Future<void> _maybeCheck() async {
+  Future<void> _maybeCheck({bool ignoreInterval = false}) async {
     final notifier = ref.read(otaProvider.notifier);
     final state = ref.read(otaProvider);
     if (!state.autoCheck || state.isChecking || state.isDownloading) return;
 
     final lastCheck = AppPreferences.instance.otaLastCheckedMs;
-    if (lastCheck != null &&
+    if (!ignoreInterval &&
+        lastCheck != null &&
         DateTime.now().difference(
               DateTime.fromMillisecondsSinceEpoch(lastCheck),
             ) <
@@ -88,9 +96,13 @@ class _OtaCheckHostState extends ConsumerState<OtaCheckHost>
     }
 
     // The permission prompt must not delay the network check; the banner is
-    // shown even when the user declines the notification permission.
-    unawaited(notifier.maybePromptForNotifications());
+    // shown even when the user declines the notification permission. Retry the
+    // OS notification once the prompt settles, because the first Android check
+    // can otherwise race the grant and silently lose the notification.
+    final prompt = notifier.maybePromptForNotifications();
     await notifier.checkForUpdates(userInitiated: false);
+    await prompt;
+    await notifier.notifyIfAvailable();
   }
 
   @override

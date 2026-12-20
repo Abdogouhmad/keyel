@@ -114,7 +114,9 @@ the updater simply finds no candidate until the first beta dispatch.
   SHA-256-verified before the system installer runs.
 - On Android 13+ the app requests `POST_NOTIFICATIONS` so an update can raise an OS
   notification alongside the in-app banner. It is opt-in, shown once, and can be revoked in
-  Android settings; no other notifications are sent.
+  Android settings; no other notifications are sent. On Linux the same update notice is
+  posted through the desktop notification daemon (`notify-send`); if no daemon is available,
+  the in-app banner still appears.
 - `allowBackup=false`; cloud and device backups exclude the vault file.
 - Secrets live in Rust (`zeroize` / `secrecy`); Dart receives only user-revealed values.
 - *Settings → Report a problem* shares a redacted diagnostics file (version, device, OS,

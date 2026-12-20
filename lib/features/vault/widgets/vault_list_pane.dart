@@ -57,22 +57,32 @@ class VaultListPane extends StatelessWidget {
   /// conditional too so a hidden button leaves no gap on phones and tablets.
   Widget _topBarActions(BuildContext context) {
     final l10n = l10nOf(context);
+    final isDesktop = isDesktopTarget(context);
+    final actionSize = isDesktop ? KeyboardShortcutsButton.hitSize : null;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (isDesktopTarget(context)) ...[
+        if (isDesktop) ...[
           const KeyboardShortcutsButton(),
           const SizedBox(width: KeyelSpacing.xs),
         ],
         KeyelIconHull(
           icon: Icons.bolt_rounded,
           tooltip: l10n.quickActionsTooltip,
+          size: actionSize ?? KeyelIconHull.defaultSize,
+          iconSize: actionSize == null
+              ? KeyelIconHull.defaultIconSize
+              : KeyboardShortcutsButton.glyphSize,
           onPressed: onQuickActions,
         ),
         const SizedBox(width: KeyelSpacing.xs),
         KeyelIconHull(
           icon: Icons.lock_rounded,
           tooltip: l10n.actionLockVault,
+          size: actionSize ?? KeyelIconHull.defaultSize,
+          iconSize: actionSize == null
+              ? KeyelIconHull.defaultIconSize
+              : KeyboardShortcutsButton.glyphSize,
           onPressed: onLock,
         ),
       ],

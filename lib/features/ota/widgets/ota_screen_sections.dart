@@ -245,11 +245,18 @@ class OtaPrimaryAction extends StatelessWidget {
     const platform = OtaPlatform();
     final release = state.availableRelease;
 
+    Widget wrap(Widget button, {bool stretch = false}) {
+      final compact = WindowSizeClass.of(context).isCompact;
+      if (compact || stretch) {
+        return SizedBox(width: double.infinity, child: button);
+      }
+      return Align(alignment: AlignmentDirectional.centerStart, child: button);
+    }
+
     if (state.isReadyToInstall) {
       if (platform.supportsInAppInstall && (release?.isAndroidApk ?? false)) {
-        return SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
+        return wrap(
+          FilledButton.icon(
             icon: const Icon(Icons.install_mobile_rounded),
             label: Text(l10n.otaInstallNow),
             onPressed: () async {
@@ -259,19 +266,23 @@ class OtaPrimaryAction extends StatelessWidget {
         );
       }
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: WindowSizeClass.of(context).isCompact
+            ? CrossAxisAlignment.stretch
+            : CrossAxisAlignment.start,
         children: [
-          FilledButton.icon(
-            icon: const Icon(Icons.folder_open_rounded),
-            label: Text(l10n.otaOpenReleasePage),
-            onPressed: () async {
-              final url = release?.downloadUrl;
-              if (url == null) return;
-              final uri = Uri.tryParse(url);
-              if (uri != null) {
-                await launchUrl(uri, mode: LaunchMode.externalApplication);
-              }
-            },
+          wrap(
+            FilledButton.icon(
+              icon: const Icon(Icons.folder_open_rounded),
+              label: Text(l10n.otaOpenReleasePage),
+              onPressed: () async {
+                final url = release?.downloadUrl;
+                if (url == null) return;
+                final uri = Uri.tryParse(url);
+                if (uri != null) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+            ),
           ),
           const SizedBox(height: KeyelSpacing.sm),
           Text(
@@ -279,16 +290,14 @@ class OtaPrimaryAction extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            textAlign: TextAlign.center,
           ),
         ],
       );
     }
 
     if (state.step == OtaStep.available) {
-      return SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
+      return wrap(
+        FilledButton.icon(
           icon: const Icon(Icons.download_rounded),
           label: Text(
             l10n.otaDownloadVersion(
@@ -301,9 +310,8 @@ class OtaPrimaryAction extends StatelessWidget {
       );
     }
 
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton.icon(
+    return wrap(
+      FilledButton.icon(
         icon: const Icon(Icons.refresh_rounded),
         label: Text(
           state.isChecking ? l10n.otaChecking : l10n.otaCheckForUpdates,

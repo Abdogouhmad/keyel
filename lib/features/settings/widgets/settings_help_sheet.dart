@@ -95,7 +95,7 @@ class _HelpSheet extends StatelessWidget {
                     iconSize: 20,
                     onPressed: () {
                       Navigator.of(context).pop();
-                      unawaited(showKeyboardShortcutsSheet(context));
+                      unawaited(showKeyboardShortcutsAdaptive(context));
                     },
                   ),
                   const SizedBox(width: KeyelSpacing.xs),

@@ -954,6 +954,29 @@ design (docs/roadmap.md header).
   manual check. The notification contains only the version and channel — no vault data.
 
 
+## 2026-12-20 (3.3.0: reliable update notices and OS-specific packages)
+
+- **Cold starts bypass the silent-check throttle.** A persisted `otaLastCheckedMs`
+  still limits resume/timer checks to the 30-minute interval, but the first check after a
+  process start always runs. Otherwise a release published just after the previous check
+  would be invisible until the interval expired. The banner remains the platform-independent
+  notification surface.
+
+- **The Android permission grant is settled before the final notification retry.**
+  The manifest download and the first `POST_NOTIFICATIONS` prompt run concurrently, then
+  `notifyIfAvailable()` retries once. This closes the race where the first `showUpdate`
+  call failed before the grant and the version was never notified again.
+
+- **Linux uses the desktop notification daemon.** `DesktopUpdateNotificationPlatform`
+  invokes `notify-send` with a fixed executable and localized arguments. It fails closed
+  when the daemon is unavailable, so no user or network data reaches a shell and the in-app
+  banner remains authoritative. Other desktops keep the existing no-op behaviour.
+
+- **The OTA manifest is per-OS, with an Android-only legacy shape.** The release workflow
+  publishes signed/hashed `assets` for Android, Linux, macOS and Windows alongside the old
+  `apkUrl` fields. The client selects by OS key and never applies an APK fallback on desktop;
+  legacy manifests are accepted only on Android.
+
 ## 2026-11-21 (1.9.0: one-tap lock, AppImage, everyday UX)
 
 - **The reserved 1.6.0 one-tap lock idea ships as 1.9.0.** 1.7.0 and 1.8.x already

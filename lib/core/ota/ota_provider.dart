@@ -93,6 +93,16 @@ class OtaNotifier extends Notifier<OtaState> {
     }
   }
 
+  /// Retries the OS notification for the currently offered release.
+  ///
+  /// The first foreground check can race the Android permission prompt, so the
+  /// host calls this after the prompt settles. A version already notified is a
+  /// no-op, and the in-app banner is never gated on notification success.
+  Future<void> notifyIfAvailable() async {
+    final release = state.availableRelease;
+    if (release != null) await _maybeNotify(release);
+  }
+
   Future<void> _maybeNotify(OtaRelease release) async {
     if (!state.autoCheck || _prefs.otaLastNotifiedVersion == release.version) {
       return;

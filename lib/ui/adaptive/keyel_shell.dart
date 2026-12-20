@@ -120,7 +120,7 @@ class KeyelShell extends ConsumerWidget {
       onQuickActions: () => showQuickActions(context),
       onLock: () => ref.read(vaultSessionProvider.notifier).lock(),
       onSettings: () => _onTap(KeyelTab.settings),
-      onShortcutsHelp: () => showKeyboardShortcutsSheet(context),
+      onShortcutsHelp: () => showKeyboardShortcutsAdaptive(context),
       onGoTab: _onTap,
       child: shell,
     );
@@ -197,7 +197,7 @@ class KeyelSubShell extends StatelessWidget {
       content = KeyelShortcuts(
         onQuickActions: () => showQuickActions(context),
         onSettings: () => context.go(KeyelRoutes.settings),
-        onShortcutsHelp: () => showKeyboardShortcutsSheet(context),
+        onShortcutsHelp: () => showKeyboardShortcutsAdaptive(context),
         onGoTab: (index) => _go(context, index),
         child: child,
       );
@@ -628,10 +628,11 @@ class _RailItem extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return PressableScale(
+    final label = _destinationLabel(context, destination.path);
+    final item = PressableScale(
       onTap: onTap,
       borderRadius: BorderRadius.circular(KeyelRadii.tile),
-      semanticLabel: _destinationLabel(context, destination.path),
+      semanticLabel: label,
       child: AnimatedContainer(
         duration: KeyelMotion.resolve(context, KeyelMotion.fast),
         curve: Curves.easeOut,
@@ -665,5 +666,9 @@ class _RailItem extends StatelessWidget {
         ),
       ),
     );
+
+    // The compact rail hides labels, so expose them to pointer users without
+    // adding a second visible line that would overflow the narrow rail.
+    return showLabel ? item : Tooltip(message: label, child: item);
   }
 }

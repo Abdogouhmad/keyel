@@ -29,7 +29,7 @@ class KeyboardShortcutsButton extends StatelessWidget {
       tooltip: l10n.keyboardShortcutsTitle,
       size: hitSize,
       iconSize: glyphSize,
-      onPressed: () => unawaited(showKeyboardShortcutsDialog(context)),
+      onPressed: () => unawaited(showKeyboardShortcutsAdaptive(context)),
     );
   }
 }

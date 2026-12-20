@@ -232,7 +232,7 @@ class _QuickActionsSheetState extends ConsumerState<QuickActionsSheet> {
         run: (router, _) {
           final context = router.routerDelegate.navigatorKey.currentContext;
           if (context != null) {
-            unawaited(showKeyboardShortcutsSheet(context));
+            unawaited(showKeyboardShortcutsAdaptive(context));
           }
         },
       ),

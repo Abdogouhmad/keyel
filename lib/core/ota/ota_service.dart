@@ -182,9 +182,13 @@ class OtaService {
           );
         }
       }
+      // An assets map was present but had no usable entry for this OS.
+      // Do not silently fall back to another OS package.
+      return null;
     }
 
-    // Backward-compatible Android manifest.
+    // Backward-compatible Android-only manifest.
+    if (_manifestOsKey() != 'android') return null;
     final apkUrl = (json['apkUrl'] as String? ?? '').trim();
     if (version.isEmpty || apkUrl.isEmpty) return null;
     final sha256 = json['sha256'] as String?;
@@ -207,25 +211,20 @@ class OtaService {
   }
 
   Map<String, dynamic>? _pickManifestAsset(Map<String, dynamic> assets) {
-    final platform = _platform.preferredAssetHint.toLowerCase();
-    // Prefer exact OS key.
     final osKey = _manifestOsKey();
     final byOs = assets[osKey];
     if (byOs is Map<String, dynamic>) return byOs;
-    // Fallback: scan values for matching file extension.
-    for (final entry in assets.entries) {
-      final value = entry.value;
+
+    // Fallback: scan values for a matching OS token / extension.
+    final hints = _preferredAssetHints();
+    for (final value in assets.values) {
       if (value is! Map<String, dynamic>) continue;
       final name =
           ((value['fileName'] as String?) ?? (value['url'] as String?) ?? '')
               .toLowerCase();
-      if (platform.isNotEmpty && name.contains(platform.toLowerCase())) {
-        return value;
-      }
+      if (_matchesOsAssetName(name, osKey: osKey, hints: hints)) return value;
     }
-    // Android fallback key.
-    final android = assets['android'];
-    return android is Map<String, dynamic> ? android : null;
+    return null;
   }
 
   String _manifestOsKey() {
@@ -236,6 +235,33 @@ class OtaService {
       'macos' => 'macos',
       'windows' => 'windows',
       _ => label,
+    };
+  }
+
+  List<String> _preferredAssetHints() {
+    return switch (_manifestOsKey()) {
+      'android' => const ['.apk'],
+      'linux' => const ['.appimage', '.tar.gz'],
+      'macos' => const ['.dmg', '.zip'],
+      'windows' => const ['.exe', '.zip'],
+      _ => const [],
+    };
+  }
+
+  bool _matchesOsAssetName(
+    String name, {
+    required String osKey,
+    required List<String> hints,
+  }) {
+    if (name.isEmpty || hints.isEmpty) return false;
+    final hasHint = hints.any(name.contains);
+    if (!hasHint) return false;
+    return switch (osKey) {
+      'android' => name.endsWith('.apk'),
+      'linux' => name.contains('linux'),
+      'macos' => name.contains('macos'),
+      'windows' => name.contains('windows'),
+      _ => true,
     };
   }
 
@@ -298,33 +324,25 @@ class OtaService {
   }
 
   Map<String, dynamic>? _pickReleaseAsset(List<dynamic> assets) {
-    final hint = _platform.preferredAssetHint.toLowerCase();
+    final osKey = _manifestOsKey();
+    final hints = _preferredAssetHints();
     Map<String, dynamic>? firstMatch;
+    var firstRank = 1 << 30;
     for (final asset in assets) {
       if (asset is! Map<String, dynamic>) continue;
       final name = (asset['name'] as String? ?? '').toLowerCase();
-      if (name.isEmpty) continue;
-      final matchesOs = hint.isNotEmpty && name.contains(hint.toLowerCase());
-      if (!matchesOs) continue;
-      if (hint == '.apk') {
-        if (firstMatch == null) {
-          firstMatch = asset;
-        } else if (name.contains('arm64') || name.contains('universal')) {
-          firstMatch = asset;
-        }
-        continue;
-      }
-      // For desktop prefer x86_64/amd64 when present, else first match.
-      if (firstMatch == null) {
+      if (!_matchesOsAssetName(name, osKey: osKey, hints: hints)) continue;
+
+      final rank = _assetRank(name, osKey: osKey, hints: hints);
+      if (firstMatch == null || rank < firstRank) {
         firstMatch = asset;
-      } else if (name.contains('x86_64') ||
-          name.contains('amd64') ||
-          name.contains('x64')) {
-        firstMatch = asset;
+        firstRank = rank;
       }
     }
     if (firstMatch != null) return firstMatch;
-    // Legacy fallback for old manifests/releases.
+
+    // Legacy fallback: only Android releases may fall back to a generic APK.
+    if (osKey != 'android') return null;
     for (final asset in assets) {
       if (asset is Map<String, dynamic>) {
         final name = (asset['name'] as String? ?? '').toLowerCase();
@@ -332,6 +350,28 @@ class OtaService {
       }
     }
     return null;
+  }
+
+  int _assetRank(
+    String name, {
+    required String osKey,
+    required List<String> hints,
+  }) {
+    final hintRank = hints.indexWhere(name.contains);
+    var rank = hintRank >= 0 ? hintRank * 10 : 100;
+    if (osKey == 'android') {
+      // Universal is the safest default (matches the signed OTA manifest).
+      if (name.contains('universal')) rank -= 2;
+      if (name.contains('arm64') || name.contains('aarch64')) rank += 1;
+      if (name.contains('armeabi') || name.contains('v7a')) rank += 2;
+    } else {
+      if (name.contains('x86_64') ||
+          name.contains('amd64') ||
+          name.contains('x64')) {
+        rank -= 1;
+      }
+    }
+    return rank;
   }
 
   /// Downloads the release APK with chunking, calculates SHA-256 on the fly,

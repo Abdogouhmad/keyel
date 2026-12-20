@@ -127,10 +127,16 @@ class KeyelIconHull extends StatelessWidget {
     this.onPressed,
     this.background,
     this.foreground,
-    this.size = 48,
-    this.iconSize = 22,
+    this.size = defaultSize,
+    this.iconSize = defaultIconSize,
     super.key,
   });
+
+  /// Default hit-target size.
+  static const double defaultSize = 48;
+
+  /// Default glyph size.
+  static const double defaultIconSize = 22;
 
   /// Glyph to show.
   final IconData icon;

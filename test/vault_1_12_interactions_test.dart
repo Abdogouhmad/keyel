@@ -14,6 +14,7 @@ import 'package:keyel/features/quick_actions/quick_actions_sheet.dart';
 import 'package:keyel/features/vault/widgets/vault_list_pane.dart';
 import 'package:keyel/src/rust/api/models.dart';
 import 'package:keyel/ui/adaptive/keyboard_shortcuts_sheet.dart';
+import 'package:keyel/ui/design_system/keyel_buttons.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
 import 'package:keyel/ui/theme/keyel_theme.dart';
 
@@ -217,6 +218,73 @@ void main() {
 
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.byType(KeyboardShortcutsSheet), findsOneWidget);
+  });
+
+  testWidgets('desktop top-bar actions share the compact hit target', (
+    tester,
+  ) async {
+    await pumpVault(tester, width: 1400, platform: TargetPlatform.windows);
+
+    for (final icon in [
+      Icons.keyboard_rounded,
+      Icons.bolt_rounded,
+      Icons.lock_rounded,
+    ]) {
+      final action = find.byWidgetPredicate(
+        (widget) => widget is KeyelIconHull && widget.icon == icon,
+      );
+      expect(action, findsOneWidget, reason: icon.toString());
+      expect(
+        tester.getSize(action),
+        const Size(40, 40),
+        reason: icon.toString(),
+      );
+    }
+  });
+
+  testWidgets('vault search offers a clear action that resets the query', (
+    tester,
+  ) async {
+    await pumpVault(tester, width: 1400, platform: TargetPlatform.windows);
+
+    final field = find.byType(TextField).first;
+    await tester.enterText(field, 'Alpha');
+    await tester.pumpAndSettle();
+
+    final clear = find.byIcon(Icons.close_rounded);
+    expect(clear, findsOneWidget);
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+
+    expect(field, findsOneWidget);
+    expect(tester.widget<TextField>(field).controller?.text, isEmpty);
+    expect(clear, findsNothing);
+  });
+
+  testWidgets('palette shortcuts action opens a desktop dialog', (
+    tester,
+  ) async {
+    await pumpVault(tester, width: 1400, platform: TargetPlatform.windows);
+    await sendCtrlK(tester);
+
+    final palette = find.byType(QuickActionsSheet);
+    final l10n = l10nOf(tester.element(palette));
+    await tester.enterText(
+      find.descendant(of: palette, matching: find.byType(TextField)),
+      l10n.keyboardShortcutsTitle,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: palette,
+            matching: find.text(l10n.keyboardShortcutsTitle),
+          )
+          .last,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Dialog), findsOneWidget);
   });
 
   testWidgets('palette offers six static actions and entry results', (

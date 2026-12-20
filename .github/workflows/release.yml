@@ -20,9 +20,9 @@ name: release
 #     detail and is not a numeric versionCode component.
 #
 #   Every platform ships from one trigger:
-#     - Android: split-per-abi arm64-v8a + armeabi-v7a and a universal APK
-#       (the universal one is what the in-app OTA updater always downloads, and
-#       its asset name + sha256 land in update_manifest.json).
+#     - Android: split-per-abi arm64-v8a + armeabi-v7a and a universal APK.
+#       The OTA manifest still carries its legacy `apkUrl` for older clients and
+#       a per-OS `assets` map for current ones.
 #     - Linux (x64): a portable .tar.gz bundle and a runnable .AppImage. Both
 #       are checked to require only the x86-64 baseline ISA so they start on
 #       older CPUs (see tool/check_cpu_baseline.sh).
@@ -569,17 +569,36 @@ jobs:
           manifest["mandatory"] = bool(manifest.get("mandatory", False))
           # Derived from the repository this run is actually in, so a fork or a
           # rename can never publish a manifest pointing at someone else's APK.
-          manifest["apkUrl"] = (
-              f"https://github.com/{repo}/releases/download/"
-              f"{tag}/keyel-v{version}-universal.apk"
-          )
+          base = f"https://github.com/{repo}/releases/download/{tag}"
 
-          # The universal APK is what the in-app updater always downloads.
-          built = f"dist/keyel-v{version}-universal.apk"
-          with open(built, "rb") as fh:
-              data = fh.read()
-          manifest["size"] = len(data)
-          manifest["sha256"] = hashlib.sha256(data).hexdigest()
+          def asset_meta(name):
+              path = f"dist/{name}"
+              with open(path, "rb") as fh:
+                  data = fh.read()
+              return {
+                  "fileName": name,
+                  "url": f"{base}/{name}",
+                  "size": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest(),
+              }
+
+          universal_name = f"keyel-v{version}-universal.apk"
+          universal = asset_meta(universal_name)
+          manifest["apkUrl"] = universal["url"]
+          manifest["size"] = universal["size"]
+          manifest["sha256"] = universal["sha256"]
+
+          assets = {"android": universal}
+          desktop = {
+              "linux": f"keyel-v{version}-linux-x64.AppImage",
+              "windows": f"keyel-v{version}-windows-x64-setup.exe",
+              "macos": f"keyel-v{version}-macos-universal.dmg",
+          }
+          for key, name in desktop.items():
+              if os.path.exists(f"dist/{name}"):
+                  assets[key] = asset_meta(name)
+          manifest["assets"] = assets
+
           manifest["releaseNotes"] = release_notes
           manifest["publishedAt"] = (
               datetime.datetime.now(datetime.timezone.utc).isoformat()
