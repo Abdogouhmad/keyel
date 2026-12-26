@@ -37,6 +37,8 @@ EN/FR parity and RTL and 200% text-scale layouts are unchanged.
   has an explicit clear action, and OTA actions no longer stretch across the
   full desktop width.
 
+## [3.2.0] - 2026-12-19
+
 Desktop-focused maintenance release. **No vault schema change.** The existing
 offline/fail-closed security behaviour, unlock and reveal-generation guards,
 EN/FR parity and RTL and 200% text-scale layouts are unchanged.
