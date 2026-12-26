@@ -5,6 +5,29 @@ All notable changes to Keyel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0] - 2026-12-26
+
+Major UI release introducing **Solid Controls** across desktop and phone.
+**No vault schema change.** The offline/fail-closed security behaviour,
+unlock and reveal-generation guards, OTA verification, EN/FR parity and RTL
+and 200% text-scale layouts are unchanged.
+
+### Changed
+
+- Every command-bar and inline icon action now uses a solid opaque tonal hull
+  (`KeyelIconHull`, 48dp with a 22dp glyph) instead of a thin transparent
+  glyph. The desktop command bar grows to 72dp with a quiet bottom divider and
+  a 64dp phone bar; pill CTAs reach 60dp on desktop, search fields 60dp, and
+  filter chips and segments 44dp.
+- **Lock vault on desktop is now a tall, labeled 52dp seal** anchored in the
+  rail/drawer footer, always within reach on every tab. Desktop top bars keep a
+  solid 52dp lock hull (48dp on phones), and the phone bottom navigation is a
+  76dp tonal bar with larger icons. All lock entry points use the same session
+  lock and clipboard wipe.
+- Vault empty states, inline retry actions and navigation tiles adopt the shared
+  `KeyelControls` metrics and tonal surfaces; desktop rail and drawer items are
+  taller with visible selected borders.
+
 ## [3.3.0] - 2026-12-20
 
 Maintenance release focused on reliable update notifications, OS-specific OTA

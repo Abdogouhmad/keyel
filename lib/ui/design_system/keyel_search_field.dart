@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:keyel/ui/l10n/l10n.dart';
+import 'package:keyel/ui/theme/keyel_controls.dart';
 import 'package:keyel/ui/theme/keyel_theme.dart';
 
-/// The 56 dp full-pill search bar used across the vault.
+/// The full-pill search bar used across the vault (56 dp phone, 60 dp desktop).
 class KeyelSearchField extends StatefulWidget {
   /// Creates a search bar.
   const new({
@@ -72,20 +73,20 @@ class _KeyelSearchFieldState extends State<KeyelSearchField> {
     return AnimatedContainer(
       duration: KeyelMotion.resolve(context, KeyelMotion.fast),
       curve: Curves.easeOut,
-      height: 56,
+      height: KeyelControls.searchFieldHeight(context),
       decoration: BoxDecoration(
         color: _focused ? scheme.surfaceContainer : scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(KeyelRadii.pill),
         border: Border.all(
-          color: _focused ? scheme.primary : Colors.transparent,
-          width: 2,
+          color: _focused ? scheme.primary : KeyelControls.divider(scheme),
+          width: _focused ? 2 : 1,
         ),
       ),
       child: Row(
         children: [
           const SizedBox(width: KeyelSpacing.sm),
           SizedBox(
-            width: 40,
+            width: 48,
             child: Icon(
               Icons.search_rounded,
               color: scheme.onSurfaceVariant,

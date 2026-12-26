@@ -79,17 +79,19 @@ class VaultHeader extends StatelessWidget {
             ),
             if (isWide)
               if (compactAction)
-                IconButton(
+                KeyelIconHull(
                   onPressed: onNewItem,
                   tooltip: l10n.vaultNewItem,
-                  icon: const Icon(Icons.add_rounded),
-                  color: scheme.primary,
+                  icon: Icons.add_rounded,
+                  background: scheme.secondaryContainer,
+                  foreground: scheme.primary,
                 )
               else
-                FilledButton.icon(
+                KeyelPillButton(
                   onPressed: onNewItem,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(l10n.vaultNewItem),
+                  icon: Icons.add_rounded,
+                  label: l10n.vaultNewItem,
+                  expand: false,
                 ),
           ],
         );

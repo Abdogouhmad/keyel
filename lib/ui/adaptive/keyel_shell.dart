@@ -95,6 +95,15 @@ class KeyelShell extends ConsumerWidget {
     );
   }
 
+  static void _lockVault(BuildContext context, WidgetRef ref) {
+    ref.read(vaultSessionProvider.notifier).lock();
+    showKeyelSnack(
+      context,
+      l10nOf(context).secVaultLocked,
+      icon: Icons.lock_rounded,
+    );
+  }
+
   /// Content of each tab, wrapped with the global shortcut scaffold.
   Widget _content(
     BuildContext context,
@@ -278,6 +287,7 @@ class _KeyelBottomNav extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(KeyelRadii.card),
         ),
+        border: Border(top: BorderSide(color: KeyelControls.divider(scheme))),
         boxShadow: [
           BoxShadow(
             color: scheme.primary.withValues(alpha: 0.08),
@@ -290,7 +300,7 @@ class _KeyelBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: KeyelControls.bottomNavHeight,
           child: Row(
             children: [
               for (var i = 0; i < _destinations.length; i++)
@@ -334,19 +344,22 @@ class _NavItem extends StatelessWidget {
           duration: KeyelMotion.resolve(context, KeyelMotion.fast),
           curve: Curves.easeOut,
           padding: EdgeInsets.symmetric(
-            horizontal: selected ? 14 : 10,
-            vertical: 6,
+            horizontal: selected ? 16 : 12,
+            vertical: KeyelSpacing.sm,
           ),
           decoration: BoxDecoration(
             color: selected ? scheme.secondaryContainer : Colors.transparent,
             borderRadius: BorderRadius.circular(KeyelRadii.pill),
+            border: selected
+                ? Border.all(color: KeyelControls.divider(scheme))
+                : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 selected ? destination.selectedIcon : destination.icon,
-                size: 22,
+                size: 24,
                 color: selected ? scheme.primary : scheme.onSurfaceVariant,
               ),
               const SizedBox(height: 2),
@@ -372,7 +385,7 @@ class _NavItem extends StatelessWidget {
 // Medium / Expanded – navigation rail
 // ---------------------------------------------------------------------------
 
-class _RailScaffold extends StatelessWidget {
+class _RailScaffold extends ConsumerWidget {
   const new({
     required this.currentIndex,
     required this.content,
@@ -388,7 +401,7 @@ class _RailScaffold extends StatelessWidget {
   final bool showLabels;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -396,7 +409,16 @@ class _RailScaffold extends StatelessWidget {
         children: [
           Container(
             width: width,
-            color: scheme.surface,
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              border: context.isRtl
+                  ? Border(
+                      right: BorderSide(color: KeyelControls.divider(scheme)),
+                    )
+                  : Border(
+                      left: BorderSide(color: KeyelControls.divider(scheme)),
+                    ),
+            ),
             child: SafeArea(
               // The rail sits at the reading start: physical left in LTR,
               // physical right in RTL. Keep the inset on the outer edge only.
@@ -406,16 +428,16 @@ class _RailScaffold extends StatelessWidget {
                 children: [
                   const SizedBox(height: KeyelSpacing.md),
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 52,
+                    height: 52,
                     decoration: BoxDecoration(
                       color: scheme.primaryFixed,
-                      borderRadius: BorderRadius.circular(KeyelRadii.field),
+                      borderRadius: BorderRadius.circular(KeyelRadii.tile),
                     ),
                     child: Icon(
                       Icons.key_rounded,
                       color: scheme.onPrimaryFixed,
-                      size: 24,
+                      size: 26,
                     ),
                   ),
                   const SizedBox(height: KeyelSpacing.lg),
@@ -430,6 +452,12 @@ class _RailScaffold extends StatelessWidget {
                         itemWidth: width - 8,
                       ),
                     ),
+                  const Spacer(),
+                  KeyelLockVaultButton(
+                    compact: true,
+                    onPressed: () => KeyelShell._lockVault(context, ref),
+                  ),
+                  const SizedBox(height: KeyelSpacing.md),
                 ],
               ),
             ),
@@ -450,7 +478,7 @@ class _RailScaffold extends StatelessWidget {
 // Large – drawer navigation
 // ---------------------------------------------------------------------------
 
-class _DrawerScaffold extends StatelessWidget {
+class _DrawerScaffold extends ConsumerWidget {
   const new({
     required this.currentIndex,
     required this.content,
@@ -462,7 +490,7 @@ class _DrawerScaffold extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -471,7 +499,16 @@ class _DrawerScaffold extends StatelessWidget {
         children: [
           Container(
             width: 280,
-            color: scheme.surface,
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              border: context.isRtl
+                  ? Border(
+                      right: BorderSide(color: KeyelControls.divider(scheme)),
+                    )
+                  : Border(
+                      left: BorderSide(color: KeyelControls.divider(scheme)),
+                    ),
+            ),
             child: SafeArea(
               // As with the rail, the drawer sits at the reading start.
               left: !context.isRtl,
@@ -530,6 +567,20 @@ class _DrawerScaffold extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.all(KeyelSpacing.md),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        KeyelLockVaultButton(
+                          expand: true,
+                          onPressed: () => KeyelShell._lockVault(context, ref),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -573,11 +624,14 @@ class _DrawerItem extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(
           horizontal: KeyelSpacing.md,
-          vertical: KeyelSpacing.sm + 4,
+          vertical: KeyelSpacing.sm + 6,
         ),
         decoration: BoxDecoration(
           color: selected ? scheme.secondaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(KeyelRadii.pill),
+          border: selected
+              ? Border.all(color: KeyelControls.divider(scheme))
+              : null,
         ),
         child: Row(
           children: [
@@ -637,10 +691,13 @@ class _RailItem extends StatelessWidget {
         duration: KeyelMotion.resolve(context, KeyelMotion.fast),
         curve: Curves.easeOut,
         width: itemWidth,
-        padding: const EdgeInsets.symmetric(vertical: KeyelSpacing.sm + 2),
+        padding: const EdgeInsets.symmetric(vertical: KeyelSpacing.sm + 6),
         decoration: BoxDecoration(
           color: selected ? scheme.secondaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(KeyelRadii.tile),
+          border: selected
+              ? Border.all(color: KeyelControls.divider(scheme))
+              : null,
         ),
         child: Column(
           children: [
@@ -672,3 +729,7 @@ class _RailItem extends StatelessWidget {
     return showLabel ? item : Tooltip(message: label, child: item);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Desktop rail / drawer status footer
+// ---------------------------------------------------------------------------

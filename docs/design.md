@@ -149,6 +149,21 @@ spacing:
   space-2xl: 3rem
 ---
 
+## Version 4.0 — Solid Controls
+Keyel 4.0 extends the original Android-first design language to desktop without losing the calm tonal identity. The v4 rule is **every control has a solid surface and real height**: thin transparent glyphs are replaced by opaque `surface-container-high` icon hulls, and desktop gets a dedicated 72dp command bar plus the **Lock vault seal** — a 52dp labeled tonal pill with a quiet tonal rim in the rail/drawer footer, always within reach on every tab.
+
+| Control | Phone | Desktop |
+| --- | --- | --- |
+| Top command bar | 64dp | 72dp + bottom tonal rule |
+| Icon action hull | 48dp opaque / 22dp glyph | 48dp opaque / 22dp glyph |
+| Lock vault action | 48dp tonal hull | 52dp solid hull in top bar; labeled 52dp seal in rail/drawer footer |
+| Pill CTA | 56dp | 60dp, `title-md` bold |
+| Search field | 56dp | 60dp |
+| Filter chip / segment | 40dp | 44dp |
+| Bottom nav / rail items | 76dp nav bar | 56dp rail / 52dp drawer rows |
+
+Metrics live in `KeyelControls` (`lib/ui/theme/keyel_controls.dart`); components `KeyelIconHull`, `KeyelPillButton` and `KeyelLockVaultButton` consume them directly.
+
 ## Brand & Style
 The design system embodies a calm, confident, and delightfully tactile security environment crafted specifically for Android. It blends the structural logic of Material 3 Expressive with the approachable, human warmth of Google Pixel interface styling. 
 
@@ -237,9 +252,10 @@ The design embraces a hyper-rounded, expressive geometry that feels approachable
 ## Components
 
 ### Buttons
-- **Primary Action (56dp)**: Full pill shape (`rounded-full`). Filled with `primary`, text/icons in `on-primary`. Generous horizontal padding (`space-lg`). Font is `title-md`.
-- **Tonal Button (56dp)**: Filled with `secondary-container`, text in `on-secondary-container`. Used for secondary workflows like "Generate Alternate" or "Add Custom Field."
-- **Inline Action Triggers (48dp)**: Minimum touch area strictly enforced. Tonal icon buttons inside fields (e.g., reveal password, copy to clipboard) use circular `40dp` visual hulls nested cleanly within centered `48dp` hitboxes.
+- **Primary Action (56dp phone / 60dp desktop)**: Full pill shape (`rounded-full`). Filled with `primary`, text/icons in `on-primary`. Generous horizontal padding (`space-lg`). Font is `title-md`, bold on desktop.
+- **Tonal Button (56dp phone / 60dp desktop)**: Filled with `secondary-container`, text in `on-secondary-container`. Used for secondary workflows like "Generate Alternate" or "Add Custom Field."
+- **Lock Vault Seal (52dp desktop)**: `KeyelLockVaultButton` — a labeled tonal pill with a tonal rim and a leading `lock` glyph anchored in the desktop rail/drawer footer. In top bars and on phones it takes the solid hull form (48dp phone, 52dp desktop).
+- **Solid Icon Actions (48dp)**: `KeyelIconHull` provides an opaque `surface-container-high` circular hull with a 22dp glyph on both phone and desktop. No bare transparent glyphs float in command bars.
 
 ### Text Fields & Secret Inputs
 - **Base Input**: Minimum container height of `56dp`, corner radius `rounded-lg` (16dp). Background sits on `surface-container-high` with no perimeter line. Focused state activates a 2dp outer ring using `primary`.

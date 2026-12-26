@@ -103,10 +103,11 @@ class _VaultSearchBarState extends ConsumerState<VaultSearchBar> {
             ),
           );
         }
-        return IconButton(
-          icon: const Icon(Icons.close_rounded),
+        return KeyelIconHull(
+          icon: Icons.close_rounded,
           tooltip: l10nOf(context).actionClear,
-          color: scheme.onSurfaceVariant,
+          background: scheme.surfaceContainerHighest,
+          foreground: scheme.onSurface,
           onPressed: _clearSearch,
         );
       },

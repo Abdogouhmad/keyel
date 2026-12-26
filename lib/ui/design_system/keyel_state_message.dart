@@ -78,7 +78,6 @@ class KeyelStateMessage extends StatelessWidget {
             label: actionLabel!,
             icon: actionIcon,
             tone: KeyelButtonTone.tonal,
-            height: 44,
             expand: false,
             onPressed: onAction,
           );

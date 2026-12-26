@@ -1082,3 +1082,30 @@ design (docs/roadmap.md header).
   runs the watch unit tests and uploads `keyel-wear-apk` as a build artifact.
   Publishing it as a release asset is a follow-up; the phone↔watch channel
   works with either installation method.
+
+## 2026-12-26 (4.0.0: Solid Controls)
+
+- **Every v4 control has a solid tonal surface and real height.** Thin
+  transparent glyph buttons were the main desktop complaint, especially for
+  Lock vault. `KeyelControls` (`lib/ui/theme/keyel_controls.dart`) now owns the
+  shared metrics: 72dp desktop / 64dp phone command bar, 48dp opaque
+  `KeyelIconHull` with a 22dp glyph, 56dp phone / 60dp desktop pill CTAs, 52dp
+  lock seal, 56dp phone / 60dp desktop search field, 40dp phone / 44dp desktop
+  chips and segments, and a 76dp phone bottom nav. `KeyelTopBar` gains a bottom
+  tonal rule on desktop; `KeyelIconHull` defaults to `surface-container-high`,
+  so no bare transparent glyphs float in command bars.
+
+- **The desktop Lock vault seal lives in the rail/drawer footer.** A 52dp
+  labeled pill (`KeyelLockVaultButton`) is always visible on every tab in the
+  desktop navigation chrome, while the top bar keeps a solid 52dp lock hull
+  (48dp on phones). Putting the labeled pill in the master/detail top bar
+  crowded the title on narrow panes; anchoring it in the navigation footer
+  gives it an unchanging home without competing with page headers. The same
+  button calls `vaultSessionProvider.notifier.lock()`, so clipboard wiping and
+  lock-event broadcasting are unchanged.
+
+- **v4 adds no localization keys and no vault schema changes.** Reusing
+  `actionLockVault` and the existing primary/tonal/surface tokens avoids
+  generated-l10n churn and keeps EN/FR, RTL and 200% text-scale parity intact.
+  Shell golden images were regenerated for the new chrome; the full analyzer and
+  test suite remain green.

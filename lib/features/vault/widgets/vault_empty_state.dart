@@ -69,15 +69,15 @@ class VaultEmptyState extends StatelessWidget {
                 label: l10n.clearFilters,
                 icon: Icons.refresh_rounded,
                 tone: KeyelButtonTone.tonal,
-                height: 48,
                 expand: false,
                 onPressed: onClear,
               )
             else
-              FilledButton.icon(
+              KeyelPillButton(
+                label: l10n.vaultAddFirstItem,
+                icon: Icons.add_rounded,
                 onPressed: onAddItem,
-                icon: const Icon(Icons.add_rounded),
-                label: Text(l10n.vaultAddFirstItem),
+                expand: false,
               ),
           ],
         ),

@@ -55,36 +55,25 @@ class VaultListPane extends StatelessWidget {
 
   /// Top-bar actions. The shortcuts cheatsheet is desktop-only; the spacing is
   /// conditional too so a hidden button leaves no gap on phones and tablets.
+  /// All icon actions share the solid 48 dp [KeyelIconHull], and the lock seal
+  /// expands into a tall labeled pill on desktop.
   Widget _topBarActions(BuildContext context) {
     final l10n = l10nOf(context);
     final isDesktop = isDesktopTarget(context);
-    final actionSize = isDesktop ? KeyboardShortcutsButton.hitSize : null;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isDesktop) ...[
           const KeyboardShortcutsButton(),
-          const SizedBox(width: KeyelSpacing.xs),
+          const SizedBox(width: KeyelSpacing.sm),
         ],
         KeyelIconHull(
           icon: Icons.bolt_rounded,
           tooltip: l10n.quickActionsTooltip,
-          size: actionSize ?? KeyelIconHull.defaultSize,
-          iconSize: actionSize == null
-              ? KeyelIconHull.defaultIconSize
-              : KeyboardShortcutsButton.glyphSize,
           onPressed: onQuickActions,
         ),
-        const SizedBox(width: KeyelSpacing.xs),
-        KeyelIconHull(
-          icon: Icons.lock_rounded,
-          tooltip: l10n.actionLockVault,
-          size: actionSize ?? KeyelIconHull.defaultSize,
-          iconSize: actionSize == null
-              ? KeyelIconHull.defaultIconSize
-              : KeyboardShortcutsButton.glyphSize,
-          onPressed: onLock,
-        ),
+        const SizedBox(width: KeyelSpacing.sm),
+        KeyelLockVaultButton(onPressed: onLock, compact: true),
       ],
     );
   }

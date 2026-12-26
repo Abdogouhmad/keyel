@@ -38,9 +38,8 @@ class SecurityScreen extends ConsumerWidget {
             KeyelTopBar(
               title: l10n.securityTitle,
               icon: Icons.shield_rounded,
-              trailing: KeyelIconHull(
-                icon: Icons.lock_rounded,
-                tooltip: l10n.actionLockVault,
+              trailing: KeyelLockVaultButton(
+                compact: true,
                 onPressed: () {
                   ref.read(vaultSessionProvider.notifier).lock();
                   showKeyelSnack(

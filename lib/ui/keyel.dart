@@ -28,6 +28,7 @@ export 'design_system/keyel_totp.dart';
 export 'design_system/pressable_scale.dart';
 export 'theme/appearance_provider.dart';
 export 'theme/keyel_colors.dart';
+export 'theme/keyel_controls.dart';
 export 'theme/keyel_haptics.dart';
 export 'theme/keyel_palettes.dart';
 export 'theme/keyel_theme.dart';

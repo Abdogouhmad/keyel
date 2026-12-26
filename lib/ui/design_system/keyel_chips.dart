@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:keyel/ui/design_system/pressable_scale.dart';
+import 'package:keyel/ui/theme/keyel_controls.dart';
 import 'package:keyel/ui/theme/keyel_theme.dart';
 
-/// A 40 dp filter pill used for vault categories.
+/// A solid tonal filter pill used for vault categories.
 class KeyelFilterChip extends StatelessWidget {
   /// Creates a filter pill.
   const new({
@@ -39,13 +40,16 @@ class KeyelFilterChip extends StatelessWidget {
       child: AnimatedContainer(
         duration: KeyelMotion.resolve(context, KeyelMotion.fast),
         curve: Curves.easeOut,
-        height: 40,
+        height: KeyelControls.chipButtonHeight(context),
         padding: EdgeInsets.symmetric(
           horizontal: selected ? KeyelSpacing.md + 2 : KeyelSpacing.md,
         ),
         decoration: BoxDecoration(
           color: selected ? scheme.secondaryContainer : scheme.surfaceContainer,
           borderRadius: BorderRadius.circular(KeyelRadii.pill),
+          border: selected
+              ? Border.all(color: KeyelControls.divider(scheme))
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -128,7 +132,7 @@ class KeyelSegmentedControl<T> extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: KeyelMotion.resolve(context, KeyelMotion.fast),
                   curve: Curves.easeOut,
-                  height: 40,
+                  height: KeyelControls.chipButtonHeight(context),
                   decoration: BoxDecoration(
                     color: option.value == selected
                         ? scheme.surfaceContainerLowest

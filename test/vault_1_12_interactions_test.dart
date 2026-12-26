@@ -16,6 +16,7 @@ import 'package:keyel/src/rust/api/models.dart';
 import 'package:keyel/ui/adaptive/keyboard_shortcuts_sheet.dart';
 import 'package:keyel/ui/design_system/keyel_buttons.dart';
 import 'package:keyel/ui/l10n/l10n.dart';
+import 'package:keyel/ui/theme/keyel_controls.dart';
 import 'package:keyel/ui/theme/keyel_theme.dart';
 
 const _summary = EntrySummaryDto(
@@ -211,7 +212,7 @@ void main() {
 
     final button = find.byIcon(Icons.keyboard_rounded);
     expect(button, findsOneWidget);
-    expect(tester.getSize(button), const Size(40, 40));
+    expect(tester.getSize(button), const Size(48, 48));
 
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -220,26 +221,68 @@ void main() {
     expect(find.byType(KeyboardShortcutsSheet), findsOneWidget);
   });
 
-  testWidgets('desktop top-bar actions share the compact hit target', (
-    tester,
-  ) async {
-    await pumpVault(tester, width: 1400, platform: TargetPlatform.windows);
+  testWidgets(
+    'desktop top-bar actions use solid 48 dp hulls and a tall lock seal',
+    (tester) async {
+      await pumpVault(tester, width: 1400, platform: TargetPlatform.windows);
 
-    for (final icon in [
-      Icons.keyboard_rounded,
-      Icons.bolt_rounded,
-      Icons.lock_rounded,
-    ]) {
-      final action = find.byWidgetPredicate(
-        (widget) => widget is KeyelIconHull && widget.icon == icon,
+      for (final icon in [Icons.keyboard_rounded, Icons.bolt_rounded]) {
+        final action = find.byWidgetPredicate(
+          (widget) => widget is KeyelIconHull && widget.icon == icon,
+        );
+        expect(action, findsOneWidget, reason: icon.toString());
+        expect(
+          tester.getSize(action),
+          const Size(48, 48),
+          reason: icon.toString(),
+        );
+        final material = tester.widget<Material>(
+          find.descendant(of: action, matching: find.byType(Material)),
+        );
+        expect(material.color, isNot(Colors.transparent));
+      }
+
+      final desktopLock = find.byWidgetPredicate(
+        (widget) =>
+            widget is KeyelIconHull && widget.icon == Icons.lock_rounded,
       );
-      expect(action, findsOneWidget, reason: icon.toString());
+      expect(desktopLock, findsOneWidget);
       expect(
-        tester.getSize(action),
-        const Size(40, 40),
-        reason: icon.toString(),
+        tester.getSize(desktopLock),
+        const Size(KeyelControls.lockHeight, KeyelControls.lockHeight),
       );
-    }
+
+      // The desktop drawer carries the labeled lock seal, always within reach.
+      // Tree order puts the drawer (first Row child) before the page content.
+      final seals = find.byType(KeyelLockVaultButton);
+      expect(seals, findsNWidgets(2));
+      expect(find.text('Lock vault'), findsOneWidget);
+      expect(tester.getSize(seals.first).height, KeyelControls.lockHeight);
+      final drawerPill = find.descendant(
+        of: seals.first,
+        matching: find.byType(KeyelPillButton),
+      );
+      expect(drawerPill, findsOneWidget);
+      expect(tester.getSize(drawerPill).height, KeyelControls.lockHeight);
+    },
+  );
+
+  testWidgets('phone lock action is a solid 48 dp hull', (tester) async {
+    await pumpVault(tester, width: 400, platform: TargetPlatform.android);
+
+    final lock = find.byWidgetPredicate(
+      (widget) => widget is KeyelIconHull && widget.icon == Icons.lock_rounded,
+    );
+    expect(lock, findsOneWidget);
+    expect(tester.getSize(lock), const Size(48, 48));
+    expect(
+      tester
+          .widget<Material>(
+            find.descendant(of: lock, matching: find.byType(Material)),
+          )
+          .color,
+      isNot(Colors.transparent),
+    );
   });
 
   testWidgets('vault search offers a clear action that resets the query', (
